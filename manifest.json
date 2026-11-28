@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "generatedAt": "2026-11-28T19:41:59+00:00",
+  "generatedAt": "2026-11-28T21:40:01+00:00",
   "files": [
     {
       "path": "Authoring-Prompt.md",
@@ -34,8 +34,8 @@
     },
     {
       "path": "chat/IW-Complete-Reference.txt",
-      "bytes": 373489,
-      "sha256": "4b473ac56055a5b39e10e5170052350a950dbbb902f874bc802d274b3b80a208"
+      "bytes": 379872,
+      "sha256": "f8192c1394b44b97c0d1d286e073d1bc5c0f83bdcdcbdcbfd755f62ccd89b78a"
     },
     {
       "path": "chat/IW-Mechanics-Examples.txt",
@@ -59,18 +59,18 @@
     },
     {
       "path": "chat/IW-Reference-2.txt",
-      "bytes": 76208,
-      "sha256": "23bf1c7b2b976508e84267f253528869d7832477e8a0d66d235eee927c234996"
+      "bytes": 77778,
+      "sha256": "409e237ef1ecb3d72c4bb95aa08aeb4f30dd068bdd867e222f809115919e0cb2"
     },
     {
       "path": "chat/IW-Reference-3.txt",
-      "bytes": 80197,
-      "sha256": "292ba5ded73ba5d5d2547825750ab89050ea8fedc44807a70bd59b8fbb7a3a44"
+      "bytes": 84562,
+      "sha256": "91712ce08d9482650c1e9ede3b632850c3234602082a8127b01eca67145d1c3e"
     },
     {
       "path": "chat/IW-Reference-4.txt",
-      "bytes": 62273,
-      "sha256": "ca1f4aa6e34af72cb8aafde1dc3cff85c60f7b2fe9fb7fb02fc257fabcd04670"
+      "bytes": 62721,
+      "sha256": "1dba2e017f001648b31659b0131e233eab0e0c6901b2bcb079d424d21246622f"
     },
     {
       "path": "chat/IW-Reference-5.txt",
@@ -99,8 +99,8 @@
     },
     {
       "path": "chat/IW-Tools.txt",
-      "bytes": 135999,
-      "sha256": "7aea50d9451b9a9f12cf1e3f43f264d38d91190afaca6a02845b3e24036a8b34"
+      "bytes": 136488,
+      "sha256": "67d2882660b4ad084d71fec1f2ddb563350be24befb4000faadda8b51ea2b39a"
     },
     {
       "path": "chat/README.md",
@@ -115,12 +115,12 @@
     {
       "path": "chat/sources.json",
       "bytes": 4409,
-      "sha256": "a6c4ecda4e7ceed79ff239be197af37d44bec63bda323180c91dbee23f5827a3"
+      "sha256": "c114e401c7364f51db4db82e3a4a6a3c8d2f6809c7266f3a46ece9919f9578e3"
     },
     {
       "path": "checker/index.html",
-      "bytes": 119920,
-      "sha256": "e7197d193d6f17aac94ad50037b67bb7af45272fd75cf058fa5cdaf59c08bb55"
+      "bytes": 120409,
+      "sha256": "b27d3f2841f67b2644227d9925b3906092b6985bdf3b8e36ecd5eeccee388ee8"
     },
     {
       "path": "cost/IW-Cost-Exporter-bookmarklet.js",
@@ -495,7 +495,7 @@
     {
       "path": "llms.txt",
       "bytes": 27448,
-      "sha256": "28b9f082ad8501cd4ac6f40a52071ed6719d14bfa8619bad06ed7d704c6526d2"
+      "sha256": "4e954755f720ca725bc5cb6be779d56cae506552b42f541708a558040e645531"
     },
     {
       "path": "reference/Characters.md",
@@ -504,8 +504,8 @@
     },
     {
       "path": "reference/Cost.md",
-      "bytes": 18034,
-      "sha256": "404487b2513670d35ec154b235f839f0ffd322d37d0fab90c910c76eb35ee783"
+      "bytes": 18482,
+      "sha256": "8a32b775dc577e465fce162c7454f2c55426c29255c3bd31710a01e6969d271b"
     },
     {
       "path": "reference/Craft.md",
@@ -539,8 +539,8 @@
     },
     {
       "path": "reference/PawScript.md",
-      "bytes": 19049,
-      "sha256": "7fd06b1effbb604728e58af1d18f438117365d113647b743c12a16fe4026cf0c"
+      "bytes": 19758,
+      "sha256": "2047f55e1a8eb893e7f07de98ff3dcdec6f75664f02c09f2d72e5b580f64a2fb"
     },
     {
       "path": "reference/Portable-Banks.md",
@@ -554,18 +554,18 @@
     },
     {
       "path": "reference/Recipes.md",
-      "bytes": 76706,
-      "sha256": "5185ae9483c521c19cd18fb30f50c25e1f19fc61262ed536ca8d107e9e65cd46"
+      "bytes": 81071,
+      "sha256": "1e2e4e62e93d65d4e6e9b7d70013ef9213e0657e8ec56ebd71b77753e7c8b016"
     },
     {
       "path": "reference/Runtime.md",
-      "bytes": 10476,
-      "sha256": "dc63e2685ded6cf52968c9699d8f3f67665132d7af49f3c80ffc8474ea3033a4"
+      "bytes": 11102,
+      "sha256": "f83e0b39952a0f609db7880dc37ea826398f1802f650214d1af5e2d90c5596fa"
     },
     {
       "path": "reference/Schema.md",
-      "bytes": 19347,
-      "sha256": "07e4cb014d60e68e5c07a8713a4551a70e815299595f9a2abce6ae83a9aca8f7"
+      "bytes": 19582,
+      "sha256": "f0c138bbac41bb814128a793ad9fc3973a2a029451625d359a048039ad660cc6"
     },
     {
       "path": "reference/Trackers.md",
@@ -590,7 +590,7 @@
     {
       "path": "reference/index.html",
       "bytes": 5779,
-      "sha256": "ed72fbd61f5e0cb230a6933f42f6c05c7674e83bf2c5c6a76c491798e3834b17"
+      "sha256": "3c852edbd3e99765ea3ffa4c3ef863be9d11b29f71a0fec80a77bcce853c06a6"
     },
     {
       "path": "tools/README.md",
@@ -639,8 +639,8 @@
     },
     {
       "path": "tools/iw-export.schema.json",
-      "bytes": 48971,
-      "sha256": "48de03d212887e75478c57c234f6e40d838cb7ac2158467705d856b833d638d7"
+      "bytes": 49404,
+      "sha256": "6583aa01e3e1e386fcb459ea32a0cb033614ba32ea9af1112650a5fd3ed910cd"
     },
     {
       "path": "tools/iw_sort.py",
@@ -699,8 +699,8 @@
     },
     {
       "path": "tools/validate_iw_export.py",
-      "bytes": 20209,
-      "sha256": "17181a0b735a5906c8c9abc0f398c0b3a5ff604a15dbf78612574435d204b379"
+      "bytes": 20265,
+      "sha256": "eb7ecaae528091bb5aac0a67473dc71dc24b540c74e80c94072911d2c158cbfb"
     }
   ]
 }

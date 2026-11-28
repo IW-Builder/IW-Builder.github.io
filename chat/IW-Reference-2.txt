@@ -227,7 +227,7 @@ Native wrappers can repeat trackedItemID/inequality outside `data`. Keep wrapper
 |effectModifyInstructionBlock|`{id: instruction-block-ID, content: text}`; template timing in [Runtime.md](Runtime.md#template-interpolation-runtime)|
 |effectModifyKeywordBlock|`{id: keyword-block-ID, keywords: string-array, content: text}`|
 |effectPresentChoice / effectRequestInput|Native forms; see Choice and input forms|
-|effectFireRandomTrigger|Array of trigger IDs; literal nothing is a sentinel. Target conditions are bypassed but consumed one-shot eligibility is enforced. Duplicate weighting is unresolved|
+|effectFireRandomTrigger|Array of options. Since the 2026-11-24 weights update each option exports as `{"id": <trigger id>, "weight": <number>}` (one community export); older exports hold plain trigger-ID strings, and literal nothing is a sentinel. Target conditions are bypassed but consumed one-shot eligibility is enforced. The editor shows each option's chance from its weight; weight 0 switches it off (IW announcement)|
 |effectChangePCSkill|Declared skill display name, integer amount and minmax, increase boolean. Levels and minmax are 0–5; minmax is the upper or lower boundary according to increase. Outcomes in [Characters.md](Characters.md#skills-and-player-characters)|
 |effectChangeBackground|String `data`, which can be a template such as `<<$opening_assembly>>`; it is rendered once, when the effect runs, so assemble the parts first; see [layered opening](../examples/recipe-layered-opening.json). A template written in the `background` field itself stays live. Startup behavior in [Triggers.md](Triggers.md)|
 |effectEndsGame|Boolean data means "player may continue": true allows continuation after the game-over message, false does not. It is not an enabled flag|
@@ -567,6 +567,18 @@ has this JSON string representation:
 
 Inspect decoded code when debugging escapes. Include spaces explicitly when composing text with numbers. Do not add host-language semicolons, statement braces, arbitrary libraries or external IO.
 
+**Layout for long quoted text in a template.** In a `<<…>>` template (a gated block section, a templated descriptionRequest or evaluationRequest), put each output line break inside the quotes as `\n`, close the string there, and continue with `&` and the same number of real line breaks before the next string: one for `\n`, two for `\n\n`. The output gets exactly the `\n` breaks, no real break sits inside a quoted string (which breaks the editor's highlighting in blocks and stops a Run Script), and the stored text reads like the prompt it produces:
+
+```text
+<<if($options.contains("Custom Evaluation"),
+"## My skills\n\n" &
+
+"Learned skills:\n" &
+$eval.skills & "\n\n" &
+
+"## Procedure\n\n" & …
+```
+
 ## Official references
 
 This guide covers common authoring and teaching needs, not every function. Use the official pages for advanced signatures and additional behavior; do not invent syntax when a reference is unavailable.
@@ -626,7 +638,7 @@ Use `<<expression>>` inside supported text templates; use bare expressions in `t
 | firstInput | Once: it becomes turn 1's action and is stored as rendered |
 | Text installed by a change effect: Change background, first action, objective, PC description, PC name, author style, main instructions, description instructions | When the effect runs, and never again, like block modification (one model). `<=...=>` in these effects is not tested |
 | Lore entry content | Every time the entry is active (one model) |
-| summaryRequest | Never: `<<...>>`, `<=...=>` and `<# #>` reach the summary as literal text (one model) |
+| summaryRequest | Set by a Change specialist instructions effect: rendered once, when the effect runs, like other change effects; the summary used the effect's text and the value as it stood then (one model, after IW's memory v4 update). The world field itself: unproven. Its lines left no trace in the first summary, neither rendered nor literal (one model); before memory v4 its `<<...>>`, `<=...=>` and `<# #>` reached the summary as literal text. To steer summaries, install the request with the effect. The summarizer followed a concrete first line and last word, not a requested sentence shape |
 | Screens and exports: character-select text and PC description, the intro notice at the start of a game (it shows the background), View/edit world design, story export (text and PDF) background and character pages | Not rendered: they show the authored template. The export's background and character pages also ignore change effects. Turn text and tracker values in the export are as played |
 | NPC card detail, image fields, keyword lists, other metadata | Not tested; use ../examples/probe-template-timing.json before relying on a new field |
 
@@ -638,7 +650,7 @@ To keep text that a change effect installs up to date, write the template in the
 | --- | --- | --- |
 | evaluationRequest | Interpreting action feasibility, skills/difficulty and outcome reasoning | IW uses its built-in Evaluation, reproduced verbatim in Default-Evaluation.txt; leave empty unless a custom Evaluation is part of the design ([Characters.md](Characters.md#evaluation)) |
 | descriptionRequest | Narration, viewpoint, presentation and prose rules | IW's default asks for several paragraphs |
-| summaryRequest | What the persistent summaries must retain | IW's default summary; name the facts important to this world's continuity ([Trackers.md](Trackers.md#memory-continuity-and-context-cost)) |
+| summaryRequest | What the persistent summaries must retain | IW's default summary; name the facts important to this world's continuity ([Trackers.md](Trackers.md#memory-continuity-and-context-cost)). Whether the field reaches the summarizer is unproven since memory v4; a Change specialist instructions effect does (table above) |
 | videoPromptInstructions | Video planning, image position and prompt | IW's defaults; leave unless video is part of the design ([Images-and-Models.md](Images-and-Models.md#video)) |
 
 Evaluation outputs such as SUCCESS and FAILURE are generated text that guides the AI's thinking; they are not control tokens and do not fire triggers. Replacing a default request with a large custom framework changes its responsibilities; carry over the framework's dependencies rather than one field.

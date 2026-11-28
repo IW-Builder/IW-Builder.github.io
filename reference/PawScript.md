@@ -271,6 +271,18 @@ has this JSON string representation:
 
 Inspect decoded code when debugging escapes. Include spaces explicitly when composing text with numbers. Do not add host-language semicolons, statement braces, arbitrary libraries or external IO.
 
+**Layout for long quoted text in a template.** In a `<<…>>` template (a gated block section, a templated descriptionRequest or evaluationRequest), put each output line break inside the quotes as `\n`, close the string there, and continue with `&` and the same number of real line breaks before the next string: one for `\n`, two for `\n\n`. The output gets exactly the `\n` breaks, no real break sits inside a quoted string (which breaks the editor's highlighting in blocks and stops a Run Script), and the stored text reads like the prompt it produces:
+
+```text
+<<if($options.contains("Custom Evaluation"),
+"## My skills\n\n" &
+
+"Learned skills:\n" &
+$eval.skills & "\n\n" &
+
+"## Procedure\n\n" & …
+```
+
 ## Official references
 
 This guide covers common authoring and teaching needs, not every function. Use the official pages for advanced signatures and additional behavior; do not invent syntax when a reference is unavailable.
