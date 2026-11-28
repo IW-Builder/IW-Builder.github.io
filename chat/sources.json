@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "91c4093721f9fcbbaec1b678a9069cad9d5412507e32e1c506c17cafae44508c"
+    "sha256": "f8192c1394b44b97c0d1d286e073d1bc5c0f83bdcdcbdcbfd755f62ccd89b78a"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -46,7 +46,7 @@
       "reference/Runtime.md",
       "reference/Characters.md"
     ],
-    "sha256": "7249b065d476988db4802d6d7676300c7e8aaacf702e35d8fb98d5fddc0e9ddf"
+    "sha256": "409e237ef1ecb3d72c4bb95aa08aeb4f30dd068bdd867e222f809115919e0cb2"
   },
   "IW-Reference-3.txt": {
     "sourceFiles": [

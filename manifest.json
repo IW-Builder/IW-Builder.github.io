@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "generatedAt": "2026-11-28T21:15:49+00:00",
+  "generatedAt": "2026-11-28T21:40:01+00:00",
   "files": [
     {
       "path": "Authoring-Prompt.md",
@@ -34,8 +34,8 @@
     },
     {
       "path": "chat/IW-Complete-Reference.txt",
-      "bytes": 379246,
-      "sha256": "91c4093721f9fcbbaec1b678a9069cad9d5412507e32e1c506c17cafae44508c"
+      "bytes": 379872,
+      "sha256": "f8192c1394b44b97c0d1d286e073d1bc5c0f83bdcdcbdcbfd755f62ccd89b78a"
     },
     {
       "path": "chat/IW-Mechanics-Examples.txt",
@@ -59,8 +59,8 @@
     },
     {
       "path": "chat/IW-Reference-2.txt",
-      "bytes": 77152,
-      "sha256": "7249b065d476988db4802d6d7676300c7e8aaacf702e35d8fb98d5fddc0e9ddf"
+      "bytes": 77778,
+      "sha256": "409e237ef1ecb3d72c4bb95aa08aeb4f30dd068bdd867e222f809115919e0cb2"
     },
     {
       "path": "chat/IW-Reference-3.txt",
@@ -115,7 +115,7 @@
     {
       "path": "chat/sources.json",
       "bytes": 4409,
-      "sha256": "ec9501540e61390be9d8ea095ff49628299aa7061fcdbc23532c292fe3d864cc"
+      "sha256": "c114e401c7364f51db4db82e3a4a6a3c8d2f6809c7266f3a46ece9919f9578e3"
     },
     {
       "path": "checker/index.html",
@@ -495,7 +495,7 @@
     {
       "path": "llms.txt",
       "bytes": 27448,
-      "sha256": "55f5d75b25273b8cd54b925ad4d186290a770ee8dee9311ac74b4eabb5043869"
+      "sha256": "4e954755f720ca725bc5cb6be779d56cae506552b42f541708a558040e645531"
     },
     {
       "path": "reference/Characters.md",
@@ -559,8 +559,8 @@
     },
     {
       "path": "reference/Runtime.md",
-      "bytes": 10476,
-      "sha256": "dc63e2685ded6cf52968c9699d8f3f67665132d7af49f3c80ffc8474ea3033a4"
+      "bytes": 11102,
+      "sha256": "f83e0b39952a0f609db7880dc37ea826398f1802f650214d1af5e2d90c5596fa"
     },
     {
       "path": "reference/Schema.md",
@@ -590,7 +590,7 @@
     {
       "path": "reference/index.html",
       "bytes": 5779,
-      "sha256": "7753bdc45afc98dac409e4c76edbd362a9768c32f906f54d2e2e6878170a7e51"
+      "sha256": "3c852edbd3e99765ea3ffa4c3ef863be9d11b29f71a0fec80a77bcce853c06a6"
     },
     {
       "path": "tools/README.md",
