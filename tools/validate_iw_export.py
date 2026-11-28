@@ -200,6 +200,7 @@ def validate(doc, schema):
                     add('error','unresolved-skill',q+'/data/name','Skill name is not declared in root skills.')
             if et=='effectFireRandomTrigger' and isinstance(d,list):
                 for k,x in enumerate(d):
+                    if isinstance(x,dict):x=x.get('id')
                     if x!='nothing':ref(x,'triggerEvents',q+'/data/'+str(k))
             if et=='effectRunScript':add('warning','unverified-script',q+'/data','Script is stored text; validity/write capabilities not checked.')
 

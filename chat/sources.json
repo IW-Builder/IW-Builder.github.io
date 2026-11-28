@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "4b473ac56055a5b39e10e5170052350a950dbbb902f874bc802d274b3b80a208"
+    "sha256": "91c4093721f9fcbbaec1b678a9069cad9d5412507e32e1c506c17cafae44508c"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -46,13 +46,13 @@
       "reference/Runtime.md",
       "reference/Characters.md"
     ],
-    "sha256": "23bf1c7b2b976508e84267f253528869d7832477e8a0d66d235eee927c234996"
+    "sha256": "7249b065d476988db4802d6d7676300c7e8aaacf702e35d8fb98d5fddc0e9ddf"
   },
   "IW-Reference-3.txt": {
     "sourceFiles": [
       "reference/Recipes.md"
     ],
-    "sha256": "292ba5ded73ba5d5d2547825750ab89050ea8fedc44807a70bd59b8fbb7a3a44"
+    "sha256": "91712ce08d9482650c1e9ede3b632850c3234602082a8127b01eca67145d1c3e"
   },
   "IW-Reference-4.txt": {
     "sourceFiles": [
@@ -60,7 +60,7 @@
       "reference/Editor-UI.md",
       "reference/Cost.md"
     ],
-    "sha256": "ca1f4aa6e34af72cb8aafde1dc3cff85c60f7b2fe9fb7fb02fc257fabcd04670"
+    "sha256": "1dba2e017f001648b31659b0131e233eab0e0c6901b2bcb079d424d21246622f"
   },
   "IW-Reference-5.txt": {
     "sourceFiles": [
@@ -131,6 +131,6 @@
       "tools/story_export.py",
       "tools/plot_compile.py"
     ],
-    "sha256": "7aea50d9451b9a9f12cf1e3f43f264d38d91190afaca6a02845b3e24036a8b34"
+    "sha256": "67d2882660b4ad084d71fec1f2ddb563350be24befb4000faadda8b51ea2b39a"
   }
 }
