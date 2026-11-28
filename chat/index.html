@@ -310,7 +310,7 @@ When effort is limited, spend it here first, in this order: NPC one_liners; one 
 | img_appearance / img_clothing | Short visual tags; default outfit | Personality |
 | secret_info | One or two facts that change relationships when revealed | Plot schedule |
 | Keyword lore | Optional depth behind distinctive words | Essential opening facts |
-| Instruction blocks | Persistent rules: time header, world laws, intimate-scene craft | Duplicated main instructions |
+| Instruction blocks | Persistent rules: time header, world laws, intimate-scene craft | Duplicated main instructions; blocks copied from another world without checking what they name (trackers, genres, character types that this world lacks) |
 | AI trackers | Bounded memory of what changes: stance, agreements, outfits, promises | Unbounded journals |
 | mature / nsfw / contentWarnings | Content settings matching the audience; the template sets both flags true | Treating them as the prose policy: write the boundaries in instructions |
 
@@ -393,7 +393,7 @@ authorStyle
 
 authorStyle describes how sentences sound: POV and tense, sensory focus, scene length, how turns end, how characters stay distinct, and how to describe people (a detail or two at a time, through the player&#x27;s attention). A style anchor (&quot;closer to Angela Carter than a greeting card&quot;) can help. Length rules belong here: a cap in authorStyle outweighs the same text in descriptionRequest.
 
-A short avoid-list counters common AI phrasing: &#x27;a mix of X and Y&#x27;, &#x27;ministrations&#x27;, &#x27;barely above a whisper&#x27;, &#x27;eyes darkening&#x27;, &#x27;a testament to&#x27;, &#x27;something shifted&#x27;. Keep it short and always say what to do instead; long lists can prime the very phrases they ban in weaker storyteller models.
+A short avoid-list counters common AI phrasing: &#x27;a mix of X and Y&#x27;, &#x27;ministrations&#x27;, &#x27;barely above a whisper&#x27;, &#x27;eyes darkening&#x27;, &#x27;a testament to&#x27;, &#x27;something shifted&#x27;. Keep it short and always say what to do instead; long lists can prime the very phrases they ban in weaker storyteller models. For one model&#x27;s stock tics, a model-specific block can ask for a reread before the narration is finished with a quota rather than a ban: at most three different listed phrases may stay, once each, and chains of &quot;and&quot;, &quot;or&quot; and &quot;but&quot; clauses are split after the second [PATTERN, one community world]. Scope that block to the model it was written for, and don&#x27;t ask it to explain every removal in the evaluation, which bills as output each turn.
 
 ## Names
 

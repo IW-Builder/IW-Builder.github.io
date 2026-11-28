@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "d3d8230216f2c3fd9ab0d8759751992b188e31ef306c290eeb42505272185c58"
+    "sha256": "4b473ac56055a5b39e10e5170052350a950dbbb902f874bc802d274b3b80a208"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -36,7 +36,7 @@
       "reference/Trigger-Catalog.md",
       "reference/Portable-Banks.md"
     ],
-    "sha256": "734efda5b30a8e55d393e7854e1b63d9c373853715b2f5022c2889e69fcc6dbb"
+    "sha256": "61e9d3021e0e5fb790834d10c396821a430a4546e99ed23f66a996f62bb10933"
   },
   "IW-Reference-2.txt": {
     "sourceFiles": [
@@ -52,7 +52,7 @@
     "sourceFiles": [
       "reference/Recipes.md"
     ],
-    "sha256": "9eabe0c05c5d2f60231fcdca6b27d743d8fcafdf98d2ce81a6625d7cd10ab147"
+    "sha256": "292ba5ded73ba5d5d2547825750ab89050ea8fedc44807a70bd59b8fbb7a3a44"
   },
   "IW-Reference-4.txt": {
     "sourceFiles": [
