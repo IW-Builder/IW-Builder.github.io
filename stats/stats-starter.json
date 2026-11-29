@@ -76,7 +76,7 @@
     "triggerEvents": [
         {
             "id": "QU1c5f145",
-            "name": "Stats: Started",
+            "name": "🏁 Stats: Started",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -99,7 +99,7 @@
         },
         {
             "id": "QUb71cf50",
-            "name": "Stats: Pace = Slow",
+            "name": "🗳️ Stats: Pace = Slow",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -122,7 +122,7 @@
         },
         {
             "id": "QUf025a40",
-            "name": "Stats: Pace = Steady",
+            "name": "🗳️ Stats: Pace = Steady",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -145,7 +145,7 @@
         },
         {
             "id": "QU67f8763",
-            "name": "Stats: Pace = Fast",
+            "name": "🗳️ Stats: Pace = Fast",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -168,7 +168,7 @@
         },
         {
             "id": "QU4a02e8d",
-            "name": "Stats: Pictures = High",
+            "name": "🎚️ Stats: Pictures = High",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -191,7 +191,7 @@
         },
         {
             "id": "QUbffd63f",
-            "name": "Stats: Pictures = Basic",
+            "name": "🎚️ Stats: Pictures = Basic",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -214,7 +214,7 @@
         },
         {
             "id": "QU59c7fcb",
-            "name": "Stats: Pictures = Off",
+            "name": "🎚️ Stats: Pictures = Off",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -237,7 +237,7 @@
         },
         {
             "id": "QU284bdd3",
-            "name": "Stats: Reached Day 1",
+            "name": "📅 Stats: Reached Day 1",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -260,7 +260,7 @@
         },
         {
             "id": "QU4389e9f",
-            "name": "Stats: Reached Day 3",
+            "name": "📅 Stats: Reached Day 3",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -283,7 +283,7 @@
         },
         {
             "id": "QUbbfef28",
-            "name": "Stats: Reached Day 7",
+            "name": "📅 Stats: Reached Day 7",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -306,7 +306,7 @@
         },
         {
             "id": "QU76fd157",
-            "name": "Stats: Reached Day 15",
+            "name": "📅 Stats: Reached Day 15",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -329,7 +329,7 @@
         },
         {
             "id": "QUa234add",
-            "name": "Stats: Reached Day 30",
+            "name": "📅 Stats: Reached Day 30",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -352,7 +352,7 @@
         },
         {
             "id": "QUd356af5",
-            "name": "Stats: Reached Day 60",
+            "name": "📅 Stats: Reached Day 60",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -375,7 +375,7 @@
         },
         {
             "id": "QU102e963",
-            "name": "Stats: Model Dolphin",
+            "name": "🤖 Stats: Model Dolphin",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -398,7 +398,7 @@
         },
         {
             "id": "QU73e4faa",
-            "name": "Stats: Model Puma",
+            "name": "🤖 Stats: Model Puma",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -421,7 +421,7 @@
         },
         {
             "id": "QUfce3af0",
-            "name": "Stats: Model Lynx",
+            "name": "🤖 Stats: Model Lynx",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -444,7 +444,7 @@
         },
         {
             "id": "QU089aeac",
-            "name": "Stats: Model Caracal-2",
+            "name": "🤖 Stats: Model Caracal-2",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -467,7 +467,7 @@
         },
         {
             "id": "QU627fd8c",
-            "name": "Stats: Model Grimalkin",
+            "name": "🤖 Stats: Model Grimalkin",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -490,7 +490,7 @@
         },
         {
             "id": "QU087d53c",
-            "name": "Stats: Model Smilodon",
+            "name": "🤖 Stats: Model Smilodon",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -513,7 +513,7 @@
         },
         {
             "id": "QU5e72dda",
-            "name": "Stats: Model Massivecat",
+            "name": "🤖 Stats: Model Massivecat",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -536,7 +536,7 @@
         },
         {
             "id": "QUb1478e3",
-            "name": "Stats: Model Leopard",
+            "name": "🤖 Stats: Model Leopard",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -559,7 +559,7 @@
         },
         {
             "id": "QU9642394",
-            "name": "Stats: Model Wampus",
+            "name": "🤖 Stats: Model Wampus",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -582,7 +582,7 @@
         },
         {
             "id": "QUfd16a5d",
-            "name": "Stats: Model Smilodon-2 (experimental)",
+            "name": "🤖 Stats: Model Smilodon-2 (experimental)",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -605,7 +605,7 @@
         },
         {
             "id": "QU519cfd6",
-            "name": "Stats: Model Other",
+            "name": "🤖 Stats: Model Other",
             "advancedLogic": false,
             "triggerEffects": [
                 {
@@ -693,7 +693,7 @@
         },
         {
             "id": "QUd6f2713",
-            "name": "Stats Markers",
+            "name": "📊 Stats Markers",
             "positionInList": 3,
             "dataType": "number",
             "visibility": "hidden",
@@ -706,10 +706,10 @@
             "initialValueBasedOnPC": "same",
             "autoUpdate": false,
             "variableName": "stats_markers",
-            "driftAcknowledgedForName": "Stats Markers"
+            "driftAcknowledgedForName": "📊 Stats Markers"
         }
     ],
     "autoAdvanceVersion": false,
-    "version": "1.3",
+    "version": "1.4",
     "showPawScriptButtons": true
 }
