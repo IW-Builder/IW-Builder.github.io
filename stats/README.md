@@ -28,34 +28,18 @@ Until you load a file, the page shows example data: three made-up worlds with in
 
 | Marker | Condition | When it fires | What IW's stats show |
 | --- | --- | --- | --- |
-| `🏁 Stats: Started` | `$stats_markers >= 0` (always true) | Start of game, once | Games on versions with markers: the denominator for every share |
-| `🗳️ Stats: Pace = Slow` (and Steady, Fast) | `$pace = "Slow - a week per chapter"` | Start of game or mid-game, once | Which option of a setting players pick. Copy one per option |
-| `🎚️ Stats: Pictures = High` (and Basic, Off) | `$imagetype = "High"` | Start of game or mid-game, **repeating** | Games per picture setting, and turns on each (Fired) |
-| `📅 Stats: Reached Day 1`, `3`, `7`, `15`, `30`, `60` | `$story_day >= 1` | Mid-game, once | How far games get in story time. Use `>=` so a jump still counts |
-| `🤖 Stats: Model Dolphin` … `Model Other` | `$game.ai_model = "Dolphin"` | Mid-game, **repeating** | Games and turns on each model family, by display name (which is what `$game.ai_model` returns): Dolphin, Puma, Lynx, Caracal-2 (it replaced Caracal on 2026-11-24; a world built before then counts Caracal-2 under Other), Grimalkin, Smilodon, Massivecat, Leopard, Wampus and `Smilodon-2 (experimental)`. A Thinking variant counts with its base model and Leopard-2 with Leopard (`$game.ai_model = "Lynx" or $game.ai_model = "Lynx-Thinking"`). Other is `!=` every listed name |
-
-Since starter 1.4 each marker's name opens with a category emoji, so the trigger list groups by eye. The emoji is for the editor only: this page drops it, so `🏁 Stats: Started` and `Stats: Started` are the same marker, and a world whose older versions used plain names keeps one row per marker. Renaming a marker keeps its ID and its counts.
-
-| Emoji | Category | Markers |
-| --- | --- | --- |
-| 🏁 | Started | The denominator |
-| 🗳️ | Choices | A setting picked at the start or switched in play |
-| 🎚️ | Pictures | The picture setting, by tier |
-| 🕐 | Hours | `Reached Hour n` |
-| 📅 | Days | `Reached Day n` |
-| 🏆 | Milestones | Your world's own `Reached …` markers |
-| 🔢 | Turns | `Turn n`, if you count turns |
-| 🤖 | Models | `Model …` |
-| 📊 | Tracker | The hidden **Stats Markers** number |
-
-A world's own choices and milestones can take an emoji of their own instead (one per part of the game).
+| `Stats: Started` | `$stats_markers >= 0` (always true) | Start of game, once | Games on versions with markers: the denominator for every share |
+| `Stats: Pace = Slow` (and Steady, Fast) | `$pace = "Slow - a week per chapter"` | Start of game or mid-game, once | Which option of a setting players pick. Copy one per option |
+| `Stats: Pictures = High` (and Basic, Off) | `$imagetype = "High"` | Start of game or mid-game, **repeating** | Games per picture setting, and turns on each (Fired) |
+| `Stats: Reached Day 1`, `3`, `7`, `15`, `30`, `60` | `$story_day >= 1` | Mid-game, once | How far games get in story time. Use `>=` so a jump still counts |
+| `Stats: Model Dolphin` … `Model Other` | `$game.ai_model = "Dolphin"` | Mid-game, **repeating** | Games and turns on each model family, by display name (which is what `$game.ai_model` returns): Dolphin, Puma, Lynx, Caracal-2 (it replaced Caracal on 2026-11-24; a world built before then counts Caracal-2 under Other), Grimalkin, Smilodon, Massivecat, Leopard, Wampus and `Smilodon-2 (experimental)`. A Thinking variant counts with its base model and Leopard-2 with Leopard (`$game.ai_model = "Lynx" or $game.ai_model = "Lynx-Thinking"`). Other is `!=` every listed name |
 
 Every marker has the same single effect, a Run Script of `$stats_markers = $stats_markers + 1`, and a hidden Number tracker **Stats Markers** (`stats_markers`, starting at 0) holds the count. Hidden trackers aren't sent to the AI and triggers don't bill, so the markers cost no credits. They do cost time: IW checks every trigger on every turn, and each marker added about 0.4 seconds to a turn in our measurements (one model, one world), whether or not it fired and however simple its condition. A hundred markers is about 40 seconds a turn, so keep the set short.
 
 **Copy them by raw JSON** (fastest, and keeps the IDs):
 
 1. Open your world in the editor: **Show optional features > Misc advanced features > Show raw JSON**, then **Refresh raw JSON** and copy the whole value somewhere safe as a backup.
-2. Open `stats-starter.json` in a text editor. Copy the **Stats Markers** object from its `trackedItems` into yours, and every trigger named `… Stats: …` from its `triggerEvents` onto the end of yours (they read each turn's final state, so last is best).
+2. Open `stats-starter.json` in a text editor. Copy the **Stats Markers** object from its `trackedItems` into yours, and every trigger named `Stats: …` from its `triggerEvents` onto the end of yours (they read each turn's final state, so last is best).
 3. Point the copied conditions at your own world: change `$pace` and its option texts to your own setting's variable and exact dropdown options (case and punctuation must match), `$imagetype` to your picture setting, and `$story_day` to your day count. Delete the markers you have no use for, and copy a setting's block once per extra setting, giving each copy a new ID (nine letters and digits).
 4. Paste the edited JSON back into the box and choose **Import JSON to world**. Remove any final newline first: the text should end at its last brace.
 
@@ -65,7 +49,7 @@ Rules that keep the numbers right:
 
 - **Keep the set short.** Each marker costs turn time (above). Group options that answer the same question into one marker with `or` (picture styles by tier, a Thinking model with its base), use a few widely spaced steps for a ladder, and count things with one number and a short ladder (`$found >= 1`, `>= 3`) instead of one marker per item.
 - **Keep marker IDs fixed across versions.** IW counts triggers by ID, so a marker deleted and recreated starts a fresh row. Edit the name or condition freely; don't delete and re-add.
-- **Name them `Stats: …`**, with or without one emoji and a space in front, and with ` = ` between a setting and its option, `Reached …` for milestones and `Model …` for models, and this page groups and charts them for you.
+- **Name them `Stats: …`** (one emoji and a space in front is read as the same name, though we have not yet seen how IW's export writes an emoji) with ` = ` between a setting and its option, `Reached …` for milestones and `Model …` for models, and this page groups and charts them for you.
 - **Markers count only in a public Community World.** Load your next World Stats export here after publishing: Started should match the games on that version, and each setting's options should add up to Started.
 - **`Reached …` takes any unit your story keeps.** Days are only the starter's example. For short games, hours work the same way: `Stats: Reached Hour 1`, `Hour 4`, `Hour 12` on a count of story hours (`$story_hours >= 4`), which needs a time of day the story keeps (the house kit's is a Story Time tracker the AI writes as HH:MM, turned into hours by a script). The page lists `Hour n` first, then `Day n`, then other milestones.
 - Other markers fit the same pattern: a ready-made character (`$player.name = "Name"`, plus a `!=` catch-all for custom characters), a story milestone (`$chapter >= 3`), or the first use of a feature.
