@@ -336,11 +336,20 @@ function table(head, rows, numCols = []){
 
 /* ---------- Stats markers (house kit K8) ---------- */
 const PREFIX = "Stats: ";
+// an emoji category before the name ("🏁 Stats: Started", markers since 2026-11-29) is dropped, so a version with
+// emoji names and one without read as the same marker
+function plainName(n){
+  const i = n.indexOf(" ");
+  if (i < 1 || i === n.length - 1) return n;
+  for (const ch of n.slice(0, i)) if (ch.codePointAt(0) <= 0x2000) return n;
+  return n.slice(i + 1);
+}
 function markerGroups(d){
   const m = new Map();                        // marker name -> {games, fired}; duplicate IDs are summed
   for (const t of d.triggers){
-    if (!t.name.startsWith(PREFIX)) continue;
-    const k = t.name.slice(PREFIX.length);
+    const name = plainName(t.name);
+    if (!name.startsWith(PREFIX)) continue;
+    const k = name.slice(PREFIX.length);
     const e = m.get(k) || {games:0, fired:0, ids:0};
     e.games += (t.Games && t.Games.n) || 0; e.fired += (t.Fired && t.Fired.n) || 0; e.ids++;
     m.set(k, e);
