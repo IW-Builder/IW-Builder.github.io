@@ -82,7 +82,7 @@ These are reading selections, not mandatory extra downloads. The AI can request 
 | [stats/](https://iw-builder.github.io/stats/) | Infographic page for the CSVs from a world's World Stats page: load one or more and compare worlds, with charts for IW-Builder `Stats:` markers. Read in your browser, never uploaded. [stats-starter.json](stats/stats-starter.json) is a sample world with the base markers to copy into yours |
 | [playthrough/](https://iw-builder.github.io/playthrough/) | Stats for one playthrough of one world from your credit activity export: cost per turn (also in 10% blocks), models used, dates, turns per day and turns without an image you made. Read in your browser, never uploaded |
 | [harness/](https://iw-builder.github.io/harness/) | The IW Harness page helper for browser agents testing a game: one pasted line fetches a published build, checks its hash and loads it. Reads the open game's own data, sends nothing |
-| [review-circle/](https://iw-builder.github.io/review-circle/) | The worlds submitted to the Review Circle, with tags, descriptions and what each author wants reviewed; filter by tag or search. Not part of the kit |
+| [review-circle-6/](https://iw-builder.github.io/review-circle-6/) | The worlds submitted to the Review Circle, with tags, descriptions and what each author wants reviewed; filter by tag or search. Not part of the kit |
 | [stories/](https://iw-builder.github.io/stories/) | Released games, unrelated to the builder prompt; not part of the kit, and AI builders should not read it |
 
 Use [examples/README.md](examples/README.md) to find a feature. See [reference/Editor-UI.md](reference/Editor-UI.md) for import checks and live-world limitations.
