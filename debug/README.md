@@ -9,11 +9,25 @@ term memory the storyteller used on that turn, plus the image instructions
 readable `.txt` and a `.json`.
 
 **Install:** open [the install page](https://iw-builder.github.io/debug/) and
-drag the button to your bookmarks bar, or use the console method it offers.
+drag the button to your bookmarks bar, or use the console method it offers. On
+a phone or tablet the page shows copy-and-paste steps instead: copy the code,
+bookmark the page, and replace the bookmark's address with the code (Safari on
+iOS 16.4 or later, Chrome 103 or later on Android).
 
 **Use:** open or load the game on infiniteworlds.app, wait until no turn is
-generating, then click the bookmark. When the status box says Done, both files
-download and the game is back on the turn you were viewing.
+generating, then run the bookmark. In Safari on iPhone or iPad, tap it in your
+bookmarks; in Chrome on Android, type its name in the address bar and tap the
+suggestion, because Chrome doesn't run bookmarklets opened from the bookmarks
+list. When the status box says Done, the game is back on the turn you were
+viewing. On a computer both files download, and the box keeps Save TXT and
+Save JSON buttons in case the browser blocked one. On a phone nothing downloads
+by itself: tap Share (to Files, Drive, a chat app) or Save TXT and Save JSON.
+Where the browser won't share a JSON file, the button is Share TXT and Save
+JSON still downloads the JSON.
+Keep the tab in front until it's done; a locked screen or another app in front
+suspends the tab and drops IW's connection. The exporter asks the browser to
+keep the screen on while it runs (Screen Wake Lock), and if the tab left the
+screen during a failed export, the message says so.
 
 ## Files
 
@@ -27,7 +41,11 @@ download and the game is back on the turn you were viewing.
   characters, because Edge's favorites editor cuts bookmarks off at about
   10,000 (Chrome's editor only hides the rest). If a site ever blocks
   `Function`, the bookmark says so, and the page's console method still works:
-  it copies the minified exporter to paste into DevTools.
+  it copies the minified exporter to paste into DevTools. Phones have no
+  console, so there the fallback is a computer. The page picks the computer or
+  phone instructions with the `(hover: none) and (pointer: coarse)` media query,
+  the same test the exporter uses for its tap-to-save buttons, and either view
+  can be switched to by hand.
 - `IW-Debug-Exporter-bookmarklet.js`: readable source of the bookmarklet.
 
 ## How it works

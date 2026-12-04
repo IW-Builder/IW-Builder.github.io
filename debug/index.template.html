@@ -42,6 +42,11 @@ li::marker{color:var(--accent);font-weight:700}
 .files{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem}
 .files code,code{font:.88em var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
 .note{font-size:.93rem;color:var(--muted);display:grid;gap:8px}
+.desk,.touch{display:grid;gap:14px}
+html.is-touch .desk,html:not(.is-touch) .touch{display:none}
+h3{font:700 1.05rem/1.3 var(--display);margin:6px 0 0}
+.switch{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-weight:600}
+@media (hover:none) and (pointer:coarse){button{padding:11px 16px;font-size:1rem}.switch{padding:4px 0}}
 </style>
 <style>html{color-scheme:light}body{margin:0}</style>
 </head>
@@ -54,32 +59,56 @@ li::marker{color:var(--accent);font-weight:700}
   </header>
   <section class="install" aria-labelledby="install-h">
     <h2 id="install-h">Install</h2>
-    <p>Drag this button onto your browser's bookmarks bar:</p>
-    <a class="bm" id="bm" href="#"><span class="coin" aria-hidden="true"></span>IW Debug Export</a>
-    <p class="hint">Bookmarks bar hidden? Press Ctrl+Shift+B (Cmd+Shift+B on Mac) to show it. Clicking the button here does nothing; it only works from your bookmarks on the Infinite Worlds site.</p>
-    <details>
-      <summary>Can't drag it? Add it by hand</summary>
-      <div class="alt">
-        <p>Copy the code, create a new bookmark named "IW Debug Export", and paste the code into its URL or address field.</p>
-        <button id="copy" type="button">Copy bookmark code</button>
-        <textarea id="code" readonly aria-label="Bookmark code"></textarea>
-      </div>
-    </details>
-    <details>
-      <summary>Bookmark won't run? Use the console</summary>
-      <div class="alt">
-        <p>On infiniteworlds.app with your game open, press F12 (Cmd+Option+J on Mac) and open the Console tab. Copy the code, paste it into the console, and press Enter. If the browser asks you to type "allow pasting" first, type it and paste again.</p>
-        <button id="copy-console" type="button">Copy console code</button>
-      </div>
-    </details>
+    <div class="desk">
+      <p>Drag this button onto your browser's bookmarks bar:</p>
+      <a class="bm" id="bm" href="#"><span class="coin" aria-hidden="true"></span>IW Debug Export</a>
+      <p class="hint">Bookmarks bar hidden? Press Ctrl+Shift+B (Cmd+Shift+B on Mac) to show it. Clicking the button here does nothing; it only works from your bookmarks on the Infinite Worlds site.</p>
+      <details>
+        <summary>Can't drag it? Add it by hand</summary>
+        <div class="alt">
+          <p>Copy the code, create a new bookmark named "IW Debug Export", and paste the code into its URL or address field.</p>
+          <button class="copy" data-for="code" type="button">Copy bookmark code</button>
+          <textarea id="code" class="bmcode" readonly aria-label="Bookmark code"></textarea>
+        </div>
+      </details>
+      <details>
+        <summary>Bookmark won't run? Use the console</summary>
+        <div class="alt">
+          <p>On infiniteworlds.app with your game open, press F12 (Cmd+Option+J on Mac) and open the Console tab. Copy the code, paste it into the console, and press Enter. If the browser asks you to type "allow pasting" first, type it and paste again.</p>
+          <button id="copy-console" type="button">Copy console code</button>
+        </div>
+      </details>
+      <p><button class="switch" data-mode="touch" type="button">On a phone or tablet?</button></p>
+    </div>
+    <div class="touch">
+      <p>Phones have no bookmarks bar, so you add the bookmark by hand: copy the code, bookmark this page, then replace the bookmark's address with the code.</p>
+      <button class="copy" data-for="code-m" type="button">Copy bookmark code</button>
+      <textarea id="code-m" class="bmcode" readonly aria-label="Bookmark code"></textarea>
+      <h3>iPhone and iPad (Safari)</h3>
+      <ol>
+        <li>Tap <strong>Copy bookmark code</strong> above.</li>
+        <li>Tap Share (the square with an arrow), then <strong>Add Bookmark</strong>, then <strong>Save</strong>.</li>
+        <li>Open your bookmarks (the book icon), tap <strong>Edit</strong>, and tap the new bookmark. Name it <strong>IW Debug Export</strong>, clear the address, paste the code, and tap <strong>Done</strong>.</li>
+        <li>To run it: with your game open on infiniteworlds.app, open your bookmarks and tap <strong>IW Debug Export</strong>.</li>
+      </ol>
+      <h3>Android (Chrome)</h3>
+      <ol>
+        <li>Tap <strong>Copy bookmark code</strong> above.</li>
+        <li>Tap the menu (&#8942;), then the star to bookmark this page.</li>
+        <li>Open the menu again, tap <strong>Bookmarks</strong>, and on the new bookmark tap its menu (&#8942;) and <strong>Edit</strong>. Name it <strong>IW Debug Export</strong>, replace the URL with the code, and go back to save.</li>
+        <li>To run it: with your game open on infiniteworlds.app, tap the address bar, type <strong>IW Debug</strong>, and tap the <strong>IW Debug Export</strong> suggestion. Opening it from the Bookmarks list doesn't run it in Chrome.</li>
+      </ol>
+      <p class="hint">Needs iOS 16.4 or later, or Chrome 103 or later. Other phone browsers may not run bookmarks. Phones have no console, so if the bookmark won't run, use a computer.</p>
+      <p><button class="switch" data-mode="desk" type="button">On a computer?</button></p>
+    </div>
   </section>
   <section aria-labelledby="use-h">
     <h2 id="use-h">Use</h2>
     <ol>
       <li>Open <a href="https://infiniteworlds.app/" style="color:var(--accent)">infiniteworlds.app</a>, sign in, and open or load the game. Wait until no turn is generating.</li>
-      <li>Click the <strong>IW Debug Export</strong> bookmark. A status box appears in the bottom-right corner.</li>
-      <li>It waits up to 30 seconds for the site's next keep-alive message, then steps through the game one turn at a time. Each turn takes a few seconds, sometimes more when IW is busy.</li>
-      <li>When it says <em>Done</em>, two files download, and the game is back on the turn you were viewing.</li>
+      <li>Run the <strong>IW Debug Export</strong> bookmark (on a phone, as the install steps show). A status box appears in the bottom-right corner.</li>
+      <li>It waits up to 30 seconds for the site's next keep-alive message, then steps through the game one turn at a time. Each turn takes a few seconds, sometimes more when IW is busy. On a phone, keep the tab in front until it's done: switching apps or locking the screen drops IW's connection. The exporter keeps the screen on while it runs where the browser allows it.</li>
+      <li>When it says <em>Done</em>, the game is back on the turn you were viewing. On a computer, both files download, and the status box has <strong>Save TXT</strong> and <strong>Save JSON</strong> buttons in case your browser blocked one. On a phone, tap <strong>Share</strong> to send the files to Files, Drive or a chat app, or <strong>Save TXT</strong> and <strong>Save JSON</strong> to download them.</li>
     </ol>
   </section>
   <section aria-labelledby="files-h">
@@ -95,12 +124,18 @@ li::marker{color:var(--accent);font-weight:700}
   </section>
 </main>
 <script>
+// Phones and tablets get the copy-and-paste install steps; either view can be switched to.
+const root = document.documentElement;
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) root.classList.add('is-touch');
+for (const b of document.querySelectorAll('.switch')) b.addEventListener('click', () => {
+  root.classList.toggle('is-touch', b.dataset.mode === 'touch');
+  document.getElementById('install-h').scrollIntoView({block: 'start'});
+});
 const BOOKMARK = "__BOOKMARK__";
 const link = document.getElementById('bm');
 link.href = BOOKMARK;
 link.addEventListener('click', e => { e.preventDefault(); });
-const code = document.getElementById('code');
-code.value = BOOKMARK;
+for (const t of document.querySelectorAll('.bmcode')) t.value = BOOKMARK;
 const CONSOLE = "__CONSOLE__";
 document.getElementById('copy-console').addEventListener('click', async e => {
   const b = e.currentTarget;
@@ -108,10 +143,13 @@ document.getElementById('copy-console').addEventListener('click', async e => {
   catch { b.textContent = 'Copy failed; try another browser'; }
   setTimeout(() => { b.textContent = 'Copy console code'; }, 2500);
 });
-document.getElementById('copy').addEventListener('click', async e => {
-  const b = e.currentTarget;
+for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
+  const code = document.getElementById(b.dataset.for);
   try { await navigator.clipboard.writeText(BOOKMARK); b.textContent = 'Copied'; }
-  catch { code.focus(); code.select(); b.textContent = 'Press Ctrl+C (Cmd+C) to copy'; }
+  catch {
+    code.focus(); code.setSelectionRange(0, code.value.length);
+    b.textContent = root.classList.contains('is-touch') ? 'Copy the selected code' : 'Press Ctrl+C (Cmd+C) to copy';
+  }
   setTimeout(() => { b.textContent = 'Copy bookmark code'; }, 2500);
 });
 </script>

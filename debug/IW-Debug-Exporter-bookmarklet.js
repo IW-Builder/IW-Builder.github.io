@@ -12,17 +12,38 @@
   if (window.__iwDebugRunning) { alert('IW Debug Exporter is already running.'); return; }
   if (!/infiniteworlds\.app$/.test(location.hostname)) { alert('Open infiniteworlds.app first, then click the bookmark.'); return; }
   window.__iwDebugRunning = true;
+  // Phones and tablets: bigger buttons, and the files are saved by a tap
+  // (Share, Save TXT, Save JSON), since mobile browsers block or ask about
+  // downloads that don't come from a tap.
+  const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
   // Status box
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;z-index:2147483647;right:16px;bottom:16px;max-width:340px;padding:12px 14px;border-radius:10px;background:#1b1830;color:#eee;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);border:1px solid #6b5fb5';
+  box.style.cssText = 'position:fixed;z-index:2147483647;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px;border-radius:10px;background:#1b1830;color:#eee;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);border:1px solid #6b5fb5';
   const text = document.createElement('div');
-  const close = document.createElement('button');
-  close.textContent = 'Stop and save';
-  close.style.cssText = 'margin-top:8px;padding:3px 10px;border-radius:6px;border:1px solid #888;background:#2a2645;color:#eee;cursor:pointer';
-  box.append(text, close);
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
+  const button = label => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = 'padding:' + (touch ? '9px 14px;font:15px system-ui,sans-serif' : '3px 10px') + ';border-radius:6px;border:1px solid #888;background:#2a2645;color:#eee;cursor:pointer';
+    return b;
+  };
+  const close = button('Stop and save');
+  bar.append(close);
+  box.append(text, bar);
   document.body.appendChild(box);
   const say = msg => { text.textContent = 'IW Debug Exporter: ' + msg; };
+
+  // Keep the screen on while it runs: a locked screen or another app in front
+  // suspends the tab, and IW's connection drops.
+  let lock = null, wentHidden = false;
+  function keepAwake() {
+    if (stopped || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(l => { if (stopped) l.release(); else lock = l; }, () => {});
+  }
+  function onVisibility() { if (document.hidden) { if (!stopped) wentHidden = true; } else keepAwake(); }
+  document.addEventListener('visibilitychange', onVisibility);
 
   const originalSend = WebSocket.prototype.send;
   const pending = new Map(), late = new Set();
@@ -38,6 +59,9 @@
     for (const w of pending.values()) clearTimeout(w.timer);
     pending.clear();
     delete window.__iwDebugRunning;
+    document.removeEventListener('visibilitychange', onVisibility);
+    if (lock) lock.release().catch(() => {});
+    lock = null;
     say(msg);
     close.textContent = 'Close';
     close.onclick = () => box.remove();
@@ -256,24 +280,42 @@
     }
     return L.join('\n');
   }
-  function download(content, ext, mime) {
-    if (window.__iwDebugNoDownload) { (window.__iwDebugOutput ||= {})[ext] = content; return; }
-    const url = URL.createObjectURL(new Blob([content], {type: mime}));
+  function download(f) {
+    const url = URL.createObjectURL(f);
     const a = document.createElement('a');
-    const slug = (meta.title || 'game').replace(/[^\w.-]+/g, '_').slice(0, 60);
-    a.href = url; a.download = 'IW-Debug-' + slug + '-' + new Date().toISOString().replaceAll(':', '-').slice(0, 19) + ext;
+    a.href = url; a.download = f.name;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   function save(prefix) {
     finish('saving...');
-    download(txt(), '.txt', 'text/plain;charset=utf-8');
-    download(JSON.stringify({exported_at: new Date().toISOString(), ...meta, turns: compactTurns()}, null, 2), '.json', 'application/json');
-    say(prefix + turns.length + ' turns downloaded as TXT and JSON.');
+    const out = {'.txt': [txt(), 'text/plain'], '.json': [JSON.stringify({exported_at: new Date().toISOString(), ...meta, turns: compactTurns()}, null, 2), 'application/json']};
+    if (window.__iwDebugNoDownload) {
+      window.__iwDebugOutput = Object.fromEntries(Object.entries(out).map(([ext, [content]]) => [ext, content]));
+      return say(prefix + turns.length + ' turns collected.');
+    }
+    const slug = (meta.title || 'game').replace(/[^\w.-]+/g, '_').slice(0, 60);
+    const base = 'IW-Debug-' + slug + '-' + new Date().toISOString().replaceAll(':', '-').slice(0, 19);
+    const files = Object.entries(out).map(([ext, [content, type]]) => new File([content], base + ext, {type}));
+    if (!touch) files.forEach(download);
+    // Buttons to save (again) by hand; on a phone, also Share (to Files, Drive,
+    // a chat app...). Some browsers only share some file types, so Share offers
+    // what the browser accepts.
+    const saves = files.map(f => { const b = button('Save ' + f.name.split('.').pop().toUpperCase()); b.onclick = () => download(f); return b; });
+    const canShare = list => { try { return !!navigator.canShare && navigator.canShare({files: list}); } catch { return false; } };
+    const shared = touch && navigator.share ? (canShare(files) ? files : files.filter(f => canShare([f]))) : [];
+    if (shared.length) {
+      const b = button(shared.length === files.length ? 'Share' : 'Share TXT');
+      b.onclick = () => navigator.share({files: shared, title: base}).catch(e => { if (e.name !== 'AbortError') say('Share failed (' + e.message + '). Use the Save buttons.'); });
+      saves.unshift(b);
+    }
+    bar.prepend(...saves);
+    say(prefix + turns.length + (touch ? ' turns ready. ' + (shared.length ? 'Share or save' : 'Save') + ' the files below.' : ' turns downloaded as TXT and JSON.'));
   }
 
   async function run() {
-    say('waiting for the connection (up to 30 seconds)...');
+    keepAwake();
+    say('waiting for the connection (up to 30 seconds)...' + (touch ? ' Keep this tab in front and the screen on until it says Done.' : ''));
     await socketReady;
     let start, here, reason = '';
     meta = {complete: false};
@@ -309,6 +351,7 @@
         if (back.turn !== start.turn) reason += ' Warning: the game is now on turn ' + back.turn + '; reload the page.';
       }
     } catch (e) { reason += ' Warning: could not restore the view (' + e.message + '); reload the page before playing.'; }
+    if (wentHidden && !meta.complete) reason += ' (The tab left the screen during the export; keep it in front, screen on, until Done.)';
     meta.reason = reason;
     if (memoryOff) meta.long_term_memory_note = memoryOff;
     if (!turns.length) return finish('Failed: ' + (reason || 'nothing collected'));
