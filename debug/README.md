@@ -46,6 +46,12 @@ screen during a failed export, the message says so.
   phone instructions with the `(hover: none) and (pointer: coarse)` media query,
   the same test the exporter uses for its tap-to-save buttons, and either view
   can be switched to by hand.
+- `builds/<sha12>.js`: the minified exporter for the phone bookmark. Chrome on
+  Android keeps only the first 5,000 characters of a bookmark, so the phone
+  bookmark (about 700 characters) fetches this file from iw-builder.github.io,
+  checks its SHA-256 against the hash written into the bookmark, and runs it;
+  it refuses any other file. The build writes one file per exporter build and
+  never deletes old ones, so phone bookmarks from earlier builds keep working.
 - `IW-Debug-Exporter-bookmarklet.js`: readable source of the bookmarklet.
 
 ## How it works
@@ -90,6 +96,7 @@ writes a summary, so the JSON keeps it in full on the turn it first appears and
 to read: the export says so once and carries on without it.
 
 It is read-only: it takes no game actions and sends nothing anywhere else.
+The phone bookmark's one request is the fetch of its own build file.
 Tested 2026-11-01 on a 25-turn Dolphin game (complete, view restored from both
 the latest turn and turn 23), and 2026-11-13 with long term memory on a 6-turn
 game and a 42-turn game whose memory was migrated (summaries at turns 8, 14,

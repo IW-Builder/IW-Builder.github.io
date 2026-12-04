@@ -81,7 +81,7 @@ h3{font:700 1.05rem/1.3 var(--display);margin:6px 0 0}
       <p><button class="switch" data-mode="touch" type="button">On a phone or tablet?</button></p>
     </div>
     <div class="touch">
-      <p>Phones have no bookmarks bar, so you add the bookmark by hand: copy the code, bookmark this page, then replace the bookmark's address with the code.</p>
+      <p>Phones have no bookmarks bar, so you add the bookmark by hand: copy the code, bookmark this page, then replace the bookmark's address with the code. The phone bookmark is short because Chrome on Android keeps only the first 5,000 characters of one: it loads the exporter from this site, checks that the file is exactly this build (SHA-256), and runs it.</p>
       <button class="copy" data-for="code-m" type="button">Copy bookmark code</button>
       <textarea id="code-m" class="bmcode" readonly aria-label="Bookmark code"></textarea>
       <h3>iPhone and iPad (Safari)</h3>
@@ -98,7 +98,7 @@ h3{font:700 1.05rem/1.3 var(--display);margin:6px 0 0}
         <li>Open the menu again, tap <strong>Bookmarks</strong>, and on the new bookmark tap its menu (&#8942;) and <strong>Edit</strong>. Name it <strong>IW Debug Export</strong>, replace the URL with the code, and go back to save.</li>
         <li>To run it: with your game open on infiniteworlds.app, tap the address bar, type <strong>IW Debug</strong>, and tap the <strong>IW Debug Export</strong> suggestion. Opening it from the Bookmarks list doesn't run it in Chrome.</li>
       </ol>
-      <p class="hint">Needs iOS 16.4 or later, or Chrome 103 or later. Other phone browsers may not run bookmarks. Phones have no console, so if the bookmark won't run, use a computer.</p>
+      <p class="hint">Needs iOS 16.4 or later, or Chrome 103 or later, and a connection to iw-builder.github.io when you run it. Other phone browsers may not run bookmarks. Phones have no console, so if the bookmark won't run, use a computer.</p>
       <p><button class="switch" data-mode="desk" type="button">On a computer?</button></p>
     </div>
   </section>
@@ -135,7 +135,9 @@ const BOOKMARK = "__BOOKMARK__";
 const link = document.getElementById('bm');
 link.href = BOOKMARK;
 link.addEventListener('click', e => { e.preventDefault(); });
-for (const t of document.querySelectorAll('.bmcode')) t.value = BOOKMARK;
+document.getElementById('code').value = BOOKMARK;
+const PHONE = "__PHONE__";
+document.getElementById('code-m').value = PHONE;
 const CONSOLE = "__CONSOLE__";
 document.getElementById('copy-console').addEventListener('click', async e => {
   const b = e.currentTarget;
@@ -145,7 +147,7 @@ document.getElementById('copy-console').addEventListener('click', async e => {
 });
 for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
   const code = document.getElementById(b.dataset.for);
-  try { await navigator.clipboard.writeText(BOOKMARK); b.textContent = 'Copied'; }
+  try { await navigator.clipboard.writeText(code.value); b.textContent = 'Copied'; }
   catch {
     code.focus(); code.setSelectionRange(0, code.value.length);
     b.textContent = root.classList.contains('is-touch') ? 'Copy the selected code' : 'Press Ctrl+C (Cmd+C) to copy';
