@@ -1,5 +1,5 @@
 /* IW Debug Exporter - bookmarklet edition (readable source).
- * Use on infiniteworlds.app with a game open (not while a turn is generating).
+ * Use on infiniteworlds.app (or IW's beta interface) with a game open (not while a turn is generating).
  * For every turn of the game it collects what World debug tools shows: the
  * evaluation, thinking (if the model has any), triggers fired, active
  * instruction blocks, matched lore, PawScript results and errors, and the
@@ -10,7 +10,7 @@
  */
 (() => {
   if (window.__iwDebugRunning) { alert('IW Debug Exporter is already running.'); return; }
-  if (!/infiniteworlds\.app$/.test(location.hostname)) { alert('Open infiniteworlds.app first, then click the bookmark.'); return; }
+  if (!/(^|\.)infiniteworlds\.app$|\.infinite-worlds\.enterprise\.anvil\.app$/.test(location.hostname)) { alert('Open Infinite Worlds first (infiniteworlds.app or its beta interface), then click the bookmark.'); return; }
   window.__iwDebugRunning = true;
   // Phones and tablets: bigger buttons, and the files are saved by a tap
   // (Share, Save TXT, Save JSON), since mobile browsers block or ask about

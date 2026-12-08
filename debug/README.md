@@ -14,8 +14,8 @@ a phone or tablet the page shows copy-and-paste steps instead: copy the code,
 bookmark the page, and replace the bookmark's address with the code (Safari on
 iOS 16.4 or later, Chrome 103 or later on Android).
 
-**Use:** open or load the game on infiniteworlds.app, wait until no turn is
-generating, then run the bookmark. In Safari on iPhone or iPad, tap it in your
+**Use:** open or load the game on infiniteworlds.app (IW's opt-in beta
+interface works too), wait until no turn is generating, then run the bookmark. In Safari on iPhone or iPad, tap it in your
 bookmarks; in Chrome on Android, type its name in the address bar and tap the
 suggestion, because Chrome doesn't run bookmarklets opened from the bookmarks
 list. When the status box says Done, the game is back on the turn you were

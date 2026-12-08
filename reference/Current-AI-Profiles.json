@@ -1,9 +1,9 @@
 {
-  "asOf": "2026-10-26",
+  "asOf": "2026-12-08",
   "sources": {
-    "ids": "Editor model choices for AI-specific blocks (2026-10-17)",
+    "ids": "Model picker option values (2026-12-08); editor model choices for AI-specific blocks (2026-10-17)",
     "realModel, isCurrent, wikiCostRating, notes": "https://infiniteworlds.mywikis.wiki/wiki/Storyteller_AI (last edited 2026-10-19)",
-    "typicalCreditsPerTurn": "In-game model picker (2026-10-23)"
+    "typicalCreditsPerTurn, dailyFreeTurns, picker": "In-game model picker (2026-12-08)"
   },
   "purpose": "Authoring and testing convenience, not a validator allowlist. Models retire every few months; check the wiki for current information.",
   "guidance": "Use id in selectedAIProfiles. IDs identify profiles, not capability rankings. Ask which profile the user plays on before adding profile-specific guidance; use only documented or user-reported quirks, and preserve unknown historical IDs. Retired IDs marked idSource 'derived from name' are not confirmed export values.",
@@ -15,7 +15,9 @@
       "isCurrent": true,
       "thinking": false,
       "typicalCreditsPerTurn": "45-75",
-      "notes": "Picker: quick, good instruction following, recommended."
+      "notes": "Picker: quick, good instruction following, recommended.",
+      "dailyFreeTurns": 3,
+      "picker": "main"
     },
     {
       "id": "puma",
@@ -24,7 +26,9 @@
       "isCurrent": true,
       "thinking": false,
       "typicalCreditsPerTurn": "55-80",
-      "notes": "Picker: all-rounder, alternative to Dolphin."
+      "notes": "Picker: all-rounder, alternative to Dolphin.",
+      "dailyFreeTurns": 3,
+      "picker": "main"
     },
     {
       "id": "smilodon",
@@ -34,7 +38,9 @@
       "thinking": false,
       "typicalCreditsPerTurn": "70-120",
       "wikiCostRating": "3/5",
-      "notes": "Follows instructions well; verbose."
+      "notes": "Follows instructions well; verbose.",
+      "dailyFreeTurns": 2,
+      "picker": "main"
     },
     {
       "id": "smilodon-thinking",
@@ -44,7 +50,9 @@
       "thinking": true,
       "typicalCreditsPerTurn": "95-140",
       "wikiCostRating": "4/5",
-      "notes": "Highest instruction adherence; large Secret Info output."
+      "notes": "Highest instruction adherence; large Secret Info output.",
+      "dailyFreeTurns": 2,
+      "picker": "main"
     },
     {
       "id": "lynx",
@@ -54,7 +62,9 @@
       "thinking": false,
       "typicalCreditsPerTurn": "30-50",
       "wikiCostRating": "1/5",
-      "notes": "Cheap but forgetful; may skip parts of long actions."
+      "notes": "Cheap but forgetful; may skip parts of long actions.",
+      "dailyFreeTurns": 3,
+      "picker": "main"
     },
     {
       "id": "lynx-thinking",
@@ -62,7 +72,9 @@
       "realModel": "Claude Haiku 4.5 (extended thinking)",
       "isCurrent": true,
       "thinking": true,
-      "typicalCreditsPerTurn": "45-60"
+      "typicalCreditsPerTurn": "45-60",
+      "dailyFreeTurns": 3,
+      "picker": "main"
     },
     {
       "id": "massivecat",
@@ -72,7 +84,9 @@
       "thinking": false,
       "typicalCreditsPerTurn": "100-175",
       "wikiCostRating": "6/5 (off scale)",
-      "notes": "Picker: most powerful, expensive."
+      "notes": "Picker: most powerful, expensive.",
+      "dailyFreeTurns": 1,
+      "picker": "main"
     },
     {
       "id": "massivecat-thinking",
@@ -80,17 +94,29 @@
       "realModel": "Claude Opus 4.6 (extended thinking)",
       "isCurrent": true,
       "thinking": true,
-      "typicalCreditsPerTurn": "160-235"
+      "typicalCreditsPerTurn": "160-235",
+      "dailyFreeTurns": 1,
+      "picker": "main"
     },
     {
       "id": "caracal",
       "name": "Caracal",
       "realModel": "Xiaomi MiMo-V2.5-Pro",
-      "isCurrent": true,
+      "isCurrent": false,
       "thinking": true,
       "typicalCreditsPerTurn": "45-65",
       "wikiCostRating": "3/5",
-      "notes": "Thinking model; slow to start; good with NSFW content; occasional very expensive turns."
+      "notes": "Thinking model; slow to start; good with NSFW content; occasional very expensive turns. Retired 2026-11-24; replaced by Caracal-2."
+    },
+    {
+      "id": "caracal-2",
+      "name": "Caracal-2",
+      "isCurrent": true,
+      "thinking": true,
+      "typicalCreditsPerTurn": "45-65",
+      "dailyFreeTurns": 3,
+      "picker": "main",
+      "notes": "Picker: new release of the creative low-cost model; a thinking model, can be slow to start and occasionally expensive. Replaced Caracal 2026-11-24."
     },
     {
       "id": "grimalkin",
@@ -100,17 +126,19 @@
       "thinking": false,
       "typicalCreditsPerTurn": "55-95",
       "wikiCostRating": "2/5",
-      "notes": "Mid-range; needs precise tracker instructions."
+      "notes": "Mid-range; needs precise tracker instructions.",
+      "dailyFreeTurns": 3,
+      "picker": "main"
     },
     {
       "id": "leopard",
       "name": "Leopard",
       "realModel": "Gemini 2.5 Pro",
-      "isCurrent": true,
+      "isCurrent": false,
       "thinking": true,
       "typicalCreditsPerTurn": "140-175",
       "wikiCostRating": "4/5",
-      "notes": "Thinking model; darker tone; heavy on skill tests."
+      "notes": "Thinking model; darker tone; heavy on skill tests. Not offered in the model picker on 2026-12-08 (Leopard-2 is, under niche models)."
     },
     {
       "id": "leopard-2",
@@ -118,7 +146,10 @@
       "realModel": "Gemini 3.1 Pro",
       "isCurrent": true,
       "thinking": false,
-      "notes": "Not in the 2026-10-23 picker sample."
+      "notes": "",
+      "typicalCreditsPerTurn": "115-170",
+      "dailyFreeTurns": 2,
+      "picker": "niche"
     },
     {
       "id": "wampus",
@@ -127,16 +158,19 @@
       "isCurrent": true,
       "thinking": false,
       "wikiCostRating": "2/5",
-      "notes": "Cheap; suits short and NSFW games; can get wild. Not in the 2026-10-23 picker sample."
+      "notes": "Cheap; suits short and NSFW games; can get wild.",
+      "typicalCreditsPerTurn": "60-90",
+      "dailyFreeTurns": 3,
+      "picker": "niche"
     },
     {
       "id": "wildcat",
       "name": "Wildcat",
       "realModel": "Hermes 3 405B",
-      "isCurrent": true,
+      "isCurrent": false,
       "thinking": false,
       "wikiCostRating": "1/5",
-      "notes": "Cheap; very short output; weak with complex worlds. Not in the 2026-10-23 picker sample."
+      "notes": "Cheap; very short output; weak with complex worlds. Not in the 2026-10-23 picker sample. Retired 2026-11-24."
     },
     {
       "id": "smilodon-2-experimental",
@@ -144,7 +178,10 @@
       "realModel": null,
       "isCurrent": true,
       "thinking": false,
-      "notes": "Editor block-model choice; underlying model not listed on the wiki."
+      "notes": "Editor block-model choice; underlying model not listed on the wiki.",
+      "typicalCreditsPerTurn": "70-120",
+      "dailyFreeTurns": 2,
+      "picker": "niche"
     },
     {
       "id": "smilodon-2-experimental-thinking",
@@ -152,15 +189,21 @@
       "realModel": null,
       "isCurrent": true,
       "thinking": true,
-      "notes": "Editor block-model choice; underlying model not listed on the wiki."
+      "notes": "Editor block-model choice; underlying model not listed on the wiki.",
+      "typicalCreditsPerTurn": "95-140",
+      "dailyFreeTurns": 2,
+      "picker": "niche"
     },
     {
       "id": "galaxycat-experimental",
       "name": "Galaxycat (experimental)",
       "realModel": null,
       "isCurrent": true,
-      "thinking": false,
-      "notes": "Editor block-model choice; underlying model not listed on the wiki."
+      "thinking": true,
+      "notes": "Editor block-model choice; underlying model not listed on the wiki. Picker: thinking model whose thoughts are not shown; not recommended.",
+      "typicalCreditsPerTurn": "225-370",
+      "dailyFreeTurns": 0,
+      "picker": "niche"
     },
     {
       "id": "lion",
