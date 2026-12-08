@@ -1,0 +1,33 @@
+# script/ — IW-Builder Toolkit userscript
+
+One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta interface), installed with Tampermonkey or Violentmonkey from [the install page](https://iw-builder.github.io/script/). An **IW** button at the bottom left opens its panel: a switch per feature (kept in the browser's localStorage under `iw-builder-toolkit`) and the exporters.
+
+| Feature | What it does |
+| --- | --- |
+| Reading layout | The turn's picture and video fit the screen; wider page (2000 px), dialogs (90%) and Illustration details |
+| Picture follows the text | Moves the picture (and video) down beside the text as you scroll, held back where it would push the footer down |
+| Keyboard shortcuts | `1`-`3` options, `4` action box, `5` AI box, `a`/`s` previous/next image, `e` image instructions, `g` generate images, arrows page Community Worlds, `Esc` closes a one-button dialog or leaves a text box; ignored while typing or with Ctrl, Alt or Cmd |
+| Always show secret info | Presses Reveal secret information (Storyteller mode) whenever it appears |
+| Close the Discord popup | Presses the close button of IW's Discord invitation |
+| Record offered options | Every 1.5 s, once a turn waits for your action, stores `{key, world, character, turn, options, seenAt}` in IndexedDB `iw-options-log` (store `turns`, key `world|character|turn`). Read only. The panel's **Options (n)** downloads them as JSON |
+| Debug export | Runs [debug/](../debug/)'s exporter |
+| Cost export | Runs [cost/](../cost/)'s exporter (Credit activity must be open) |
+
+`window.IWToolkit` gives the same from the console: `on(name)`, `set(name, bool)`, `debugExport()`, `costExport()`, `options.list()`, `options.clear()`.
+
+## Files
+
+- `src/toolkit.js`: the features and the panel.
+- `build.mjs`: writes `IW-Builder-Toolkit.user.js` from `src/toolkit.js` and the two exporters' readable sources (`debug/IW-Debug-Exporter-bookmarklet.js`, `cost/IW-Cost-Exporter-bookmarklet.js`), so the bookmarklets and the userscript run the same code. `node script/build.mjs` from the repo root; no dependencies. The `Build userscript` workflow runs it when any source changes and commits the result.
+- `IW-Builder-Toolkit.user.js`: the built script (do not edit). Its `@version` is `1.0.` and the UTC time (`YYYYMMDDHHMM`) of the newest commit that touched a source, so each change gets a higher version and Tampermonkey's update check (`@updateURL`) installs it.
+- `index.html`: the install page.
+
+## How it works
+
+- Runs at `document-start` in the page itself (`@grant none`), because the debug exporter needs IW's own WebSocket: the script notes the socket (`window.__iwSocket`) the first time IW's page sends on `/_/ws/`, and the debug exporter uses it instead of waiting for the next keep-alive. Nothing is sent or changed by watching.
+- The exporters are wrapped unchanged (minus their opening comment) as `IW_EXPORTERS.debug` and `IW_EXPORTERS.cost` and run only from the panel.
+- Styles are one `<style>` element, removed when Reading layout is switched off. The secret-info and Discord checks run on page changes (once per animation frame at most); the picture check every 200 ms.
+
+## Credits and licence
+
+MIT License (the repository's). The reading layout, picture positioning, keyboard shortcuts and Discord-popup closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License; his copyright notice is kept in the built script). Always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug.

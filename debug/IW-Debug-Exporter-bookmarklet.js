@@ -94,6 +94,8 @@
     return originalSend.call(this, data);
   }
   WebSocket.prototype.send = hookedSend;
+  // The IW-Builder Toolkit userscript watches IW's connection from page load and leaves it here, so there is no wait.
+  { const known = window.__iwSocket; if (known && known.readyState === WebSocket.OPEN) { socket = known; wrap(known); gotSocket(); } }
 
   // get_ui_info is what the "Previous turn" / "Next turn" buttons call.
   // change_to_turns_ago is relative to the turn the server is showing:
