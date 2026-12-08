@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IW World Stats</title>
+<title>Dre's IW World Stats</title>
 <meta name="description" content="Combine one or more Infinite Worlds World Stats CSV exports into one infographic, entirely in your browser. Nothing is uploaded.">
 <style>
 :root{
@@ -110,6 +110,9 @@ summary{cursor:pointer;color:var(--accent);font-size:13px}
 .badge{display:inline-block;font-size:11px;font-weight:600;line-height:16px;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
 .badge.up{color:var(--s3)}.badge.down{color:var(--s8)}.badge.hot{color:var(--s2)}.badge.flat{color:var(--muted)}
 #hotTable{min-width:780px}
+.exports{min-width:640px}
+.exports th.sup{text-align:center;border-bottom:1px solid var(--line)}
+.exports .gap{border-left:1px solid var(--line)}
 #hotTable td:first-child{min-width:190px}
 #hotTable td.n{white-space:nowrap}
 .tag{font-size:12px;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
@@ -123,7 +126,7 @@ try { const t = localStorage.getItem("iwstats-theme"); if (t === "light" || t ==
 </head>
 <body>
 <main>
-<div class="row" style="justify-content:space-between"><h1>IW World Stats</h1><button id="theme" class="ghost" type="button" aria-label="Colour theme">Theme: auto</button></div>
+<div class="row" style="justify-content:space-between"><h1>Dre's IW World Stats</h1><button id="theme" class="ghost" type="button" aria-label="Colour theme">Theme: auto</button></div>
 <p class="lede">Load one or more CSV exports from a world's <b>World Stats</b> page in Infinite Worlds and see them side by side. Files are read in your browser and never uploaded. Contact OnlyMurdersSometimes on Discord (UhhWheresDre on IW)</p>
 
 <div id="drop" class="drop panel">
@@ -331,6 +334,37 @@ function lineChart(el, xs, series, opt = {}){
   }
   const bw = n > 1 ? step : W - L - R;
   xs.forEach((x, i) => { s += `<rect x="${X(i) - bw / 2}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent" data-tip="${esc(opt.tip(i))}"/>`; });
+  el.innerHTML = s + "</svg>";
+}
+// New players and games (left scale) and new turns (right scale) at each export, placed by date
+function newChart(el, H){
+  const W = Math.max(300, el.clientWidth || 600), Ht = 220, L = 40, R = 48, T = 10, B = 28;
+  const n = (x, k) => (x.data.figures[k] || {}).n;
+  const pts = H.slice(1).map((x, i) => { const p = H[i], d = k => n(x, k) != null && n(p, k) != null ? n(x, k) - n(p, k) : null;
+    return {date:x.date, from:p.date, players:d("Unique players"), games:d("Games"), turns:d("Turns played")}; });
+  const t0 = Date.parse(H[0].date + "T00:00Z"), t1 = Date.parse(H[H.length - 1].date + "T00:00Z");
+  const pad = Math.max(DAY, (t1 - t0) * 0.04);
+  const X = d => L + (W - L - R) * (Date.parse(d + "T00:00Z") - t0 + pad) / (t1 - t0 + 2 * pad);
+  const maxL = niceMax(Math.max(1, ...pts.flatMap(p => [p.players, p.games]).filter(v => v != null)));
+  const maxR = niceMax(Math.max(1, ...pts.map(p => p.turns).filter(v => v != null)));
+  const Y = (v, m) => T + (Ht - T - B) * (1 - v / m);
+  let s = `<svg width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="New players, games and turns at each export">`;
+  for (let k = 0; k <= 4; k++){
+    const y = Y(maxL * k / 4, maxL);
+    s += `<line class="${k ? "grid" : "axis"}" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/>`;
+    s += `<text x="${L - 6}" y="${y + 4}" text-anchor="end">${fmt(maxL * k / 4)}</text><text x="${W - R + 6}" y="${y + 4}" style="fill:var(--s2)">${fmt(maxR * k / 4)}</text>`;
+  }
+  let lastX = -1e9;
+  for (const p of pts){ const x = X(p.date); if (x - lastX < 44) continue; lastX = x; s += `<text x="${x}" y="${Ht - 8}" text-anchor="middle">${p.date.slice(5)}</text>`; }
+  const line = (k, m, c, dash) => {
+    let d = "", pen = false;
+    for (const p of pts){ const v = p[k]; if (v == null){ pen = false; continue; } d += (pen ? "L" : "M") + X(p.date).toFixed(1) + "," + Y(v, m).toFixed(1); pen = true; }
+    s += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"${dash ? ' stroke-dasharray="5 4"' : ""}/>`;
+    for (const p of pts) if (p[k] != null) s += `<circle cx="${X(p.date)}" cy="${Y(p[k], m)}" r="3" fill="${c}" stroke="var(--panel)" stroke-width="1"/>`;
+  };
+  line("turns", maxR, "var(--s2)", true); line("players", maxL, "var(--s1)"); line("games", maxL, "var(--s3)");
+  for (const p of pts){ const x = X(p.date);
+    s += `<rect x="${x - 14}" y="${T}" width="28" height="${Ht - T - B}" fill="transparent" data-tip="${esc(`${p.date} (${daysBetween(p.from, p.date)} days since ${p.from})\nNew players: ${fmt(p.players)}\nNew games: ${fmt(p.games)}\nNew turns: ${fmt(p.turns)}`)}"/>`; }
   el.innerHTML = s + "</svg>";
 }
 function legend(el, ws){
@@ -649,6 +683,7 @@ function render(){
 
   /* per world */
   $("worlds").innerHTML = ws.map((w, i) => worldHTML(w, i)).join("");
+  for (const el of document.querySelectorAll(".newchart")){ const w = ws.find(x => x.key === el.dataset.key); if (w) newChart(el, w.history); }
 }
 
 function worldHTML(w){
@@ -663,13 +698,18 @@ function worldHTML(w){
     const dif = (a, b, k) => n(a, k) != null && n(b, k) != null ? n(b, k) - n(a, k) : null;
     const plus = v => v == null ? "" : (v >= 0 ? "+" : "") + fmt(v);
     const srcs = x => Object.fromEntries(Object.entries(x.data.found).filter(([, e]) => e.Players && e.Players.n != null).map(([k, e]) => [k, e.Players.n]));
-    h += `<h3>Exports loaded</h3><p class="note">IW gives players, games and sources only as running totals, so the change between two exports is what happened in between: new players are people who had not played this world before.</p><div class="scroll">` +
-      table(["Export", "Players", "Games", "Turns", "Days since the one before", "New players", "New games", "Turns", "New players by source"],
-        H.map((x, i) => { const p = H[i - 1];
-          const by = p ? Object.entries(srcs(x)).map(([k, v]) => [k, v - (srcs(p)[k] ?? 0)]).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${plus(v)}`).join(", ") : "";
-          return [x.date || "undated", fmt(n(x, "Unique players")), fmt(n(x, "Games")), fmt(n(x, "Turns played")),
-            p && p.date && x.date ? daysBetween(p.date, x.date) : "", p ? plus(dif(p, x, "Unique players")) : "", p ? plus(dif(p, x, "Games")) : "", p ? plus(dif(p, x, "Turns played")) : "", by]; }),
-        [1, 2, 3, 4, 5, 6, 7]) + `</div>`;
+    const first = Object.keys(d.days).filter(isDay).sort()[0];          // the world's first day of play, for its age at each export
+    const rows = H.map((x, i) => { const p = H[i - 1];
+      const by = p ? Object.entries(srcs(x)).map(([k, v]) => [k, v - (srcs(p)[k] ?? 0)]).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${plus(v)}`).join(", ") : "";
+      return [x.date || "undated", first && x.date ? fmt(daysBetween(first, x.date)) : "", fmt(n(x, "Unique players")), fmt(n(x, "Games")), fmt(n(x, "Turns played")),
+        p && p.date && x.date ? daysBetween(p.date, x.date) : "", p ? plus(dif(p, x, "Unique players")) : "", p ? plus(dif(p, x, "Games")) : "", p ? plus(dif(p, x, "Turns played")) : "", by]; }).reverse();
+    const th = (t, c = "n") => `<th class="${c}">${t}</th>`;
+    h += `<h3>Exports loaded (${H.length})</h3><p class="note">Newest first. IW gives players, games and sources only as running totals, so the change between two exports is what happened in between: new players are people who had not played this world before. Total days count from the first day of play.</p>` +
+      `<div class="scroll"><table class="exports"><thead><tr><th></th><th class="sup" colspan="4">Total</th><th class="sup gap" colspan="5">New</th></tr>` +
+      `<tr>${th("Export", "")}${th("Days")}${th("Players")}${th("Games")}${th("Turns")}${th("Days", "n gap")}${th("Players")}${th("Games")}${th("Turns")}${th("Players by source", "")}</tr></thead><tbody>` +
+      rows.map(r => `<tr>${r.map((c, i) => `<td class="${i && i < 9 ? "n" : ""}${i === 5 ? " gap" : ""}">${c}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+    if (H.length >= 3 && H.every(x => x.date))
+      h += `<p class="note" style="margin-top:12px">What each export added since the one before. Players and games use the left scale, turns the right.</p><div class="legend"><span><i class="sw" style="background:var(--s1)"></i>New players</span><span><i class="sw" style="background:var(--s3)"></i>New games</span><span><i class="sw" style="background:var(--s2)"></i>New turns (right scale)</span></div><div class="newchart" data-key="${esc(w.key)}"></div>`;
   }
   h += `<h3>Stats markers</h3>` + markersHTML(w);
 
