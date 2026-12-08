@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "generatedAt": "2026-11-28T21:40:01+00:00",
+  "generatedAt": "2026-12-08T15:20:22+00:00",
   "files": [
     {
       "path": "Authoring-Prompt.md",
@@ -14,8 +14,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 11468,
-      "sha256": "ba2951b261d826d1a7a965661f981bed1bec594896300aa3283991b0ee34c181"
+      "bytes": 11689,
+      "sha256": "90c4a0c75f4b8594276a65dc34eae5cedda402f1bf61a3af503c8e5312be5dbb"
     },
     {
       "path": "World-Template.json",
