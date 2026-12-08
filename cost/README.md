@@ -12,7 +12,7 @@ input/output cost breakdown, and your balance after it.
 **Install:** open [the install page](https://iw-builder.github.io/cost/) and
 drag the button to your bookmarks bar.
 
-**Use:** on infiniteworlds.app, open Credit activity (click your credit balance
+**Use:** on infiniteworlds.app (or IW's opt-in beta interface), open Credit activity (click your credit balance
 at the top), then click the bookmark. A status box counts the transactions.
 When it says Done, both files download. **Stop and save** ends early and keeps
 what was collected.
