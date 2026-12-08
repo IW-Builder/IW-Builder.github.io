@@ -1,9 +1,9 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.0.202612081707
-// @description  Infinite Worlds reading tweaks (picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button.
-// @author       IW-Builder; tweaks adapted from HiEv and Thug
+// @version      1.1.0
+// @description  Infinite Worlds reading tweaks (picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
+// @author       UhhWeForgotDre
 // @license      MIT
 // @match        https://infiniteworlds.app/*
 // @match        https://ui-open-beta.infinite-worlds.enterprise.anvil.app/*
@@ -14,6 +14,7 @@
 // @updateURL    https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // @downloadURL  https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // ==/UserScript==
+// Updated: 2026-12-08 17:07 UTC
 
 /* Built by script/build.mjs from script/src/toolkit.js, debug/IW-Debug-Exporter-bookmarklet.js and
  * cost/IW-Cost-Exporter-bookmarklet.js (https://iw-builder.github.io/script/). Edit those, not this file.
@@ -43,7 +44,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.0.202612081707';
+const IW_TOOLKIT_VERSION = '1.1.0';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
