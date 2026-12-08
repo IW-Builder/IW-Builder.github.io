@@ -161,7 +161,7 @@
       reason = e.message;
     }
     if (stopped) return;
-    save(complete, complete ? 'Done. ' : 'Partial export (' + reason + ' Click the bookmark again to retry). ');
+    save(complete, complete ? 'Done. ' : 'Partial export (' + reason + ' Run the export again to retry). ');
   }
   function save(complete, prefix) {
     finish('saving...'); // stops collection first, so no more records arrive

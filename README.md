@@ -78,6 +78,7 @@ These are reading selections, not mandatory extra downloads. The AI can request 
 | [chat/](https://github.com/IW-Builder/IW-Builder.github.io/tree/main/chat) | Combined text files to attach to your chat |
 | [checker/](https://iw-builder.github.io/checker/) | Browser validator, no Python needed |
 | [cost/](https://iw-builder.github.io/cost/) | Bookmarklet that downloads your IW credit history with every turn's cost breakdown (IW's own download has totals only) |
+| [script/](https://iw-builder.github.io/script/) | Userscript (Tampermonkey, Violentmonkey) with reading tweaks, an offered-options recorder and the debug and cost exporters on one panel |
 | [debug/](https://iw-builder.github.io/debug/) | Bookmarklet that exports every turn's debug data (evaluation, thinking, triggers fired, active blocks, PawScript results) for the open game |
 | [stats/](https://iw-builder.github.io/stats/) | Infographic page for the CSVs from a world's World Stats page: load one or more and compare worlds, with charts for IW-Builder `Stats:` markers. Read in your browser, never uploaded. [stats-starter.json](stats/stats-starter.json) is a sample world with the base markers to copy into yours |
 | [playthrough/](https://iw-builder.github.io/playthrough/) | Stats for one playthrough of one world from your credit activity export: cost per turn (also in 10% blocks), models used, dates, turns per day and turns without an image you made. Read in your browser, never uploaded |

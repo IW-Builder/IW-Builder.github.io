@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IW-Builder Toolkit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one narrow column, an install card, then what the toolkit does. */
+:root{
+  --bg:#f6f4fb; --surface:#ffffff; --fg:#22203a; --muted:#5d5878; --line:#dcd7ee;
+  --accent:#5b4bc4; --accent-fg:#ffffff; --gold:#a8761c;
+  --display:"Spectral", Georgia, serif; --body:"Source Sans 3", system-ui, sans-serif; --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14121f; --surface:#1d1a2e; --fg:#ebe8f7; --muted:#a7a1c4; --line:#352f52;
+  --accent:#9d8ff0; --accent-fg:#14121f; --gold:#e0b45a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#14121f; --surface:#1d1a2e; --fg:#ebe8f7; --muted:#a7a1c4; --line:#352f52;
+  --accent:#9d8ff0; --accent-fg:#14121f; --gold:#e0b45a; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+main{max-width:640px;margin:0 auto;padding-block:40px 56px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:28px}
+h1{font:700 2.1rem/1.15 var(--display);margin:0;text-wrap:balance}
+h2{font:700 1.25rem/1.3 var(--display);margin:0 0 10px}
+p{margin:0}
+.lede{color:var(--muted);max-width:60ch}
+.install{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:14px}
+.bm{justify-self:start;display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:var(--accent);color:var(--accent-fg);font-weight:600;text-decoration:none;cursor:grab;border:2px dashed transparent}
+.bm:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.coin{width:18px;height:18px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.hint{color:var(--muted);font-size:.95rem}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+summary:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.alt{display:grid;gap:10px;margin-top:10px}
+button{justify-self:start;font:600 .95rem var(--body);padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+textarea{width:100%;box-sizing:border-box;height:90px;font:12px/1.4 var(--mono);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+ol{margin:0;padding-left:1.4em;display:grid;gap:10px}
+li::marker{color:var(--accent);font-weight:700}
+.files{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem}
+.files code,code{font:.88em var(--mono);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.note{font-size:.93rem;color:var(--muted);display:grid;gap:8px}
+</style>
+<style>html{color-scheme:light}body{margin:0}</style>
+</head>
+<body>
+
+<main>
+  <header style="display:grid;gap:10px">
+    <h1>IW-Builder Toolkit</h1>
+    <p class="lede">One userscript for Infinite Worlds: reading tweaks, a recorder for each turn's offered options, and the <a href="../debug/" style="color:var(--accent)">debug</a> and <a href="../cost/" style="color:var(--accent)">cost</a> exporters, all on a small <strong>IW</strong> button. Works on infiniteworlds.app and IW's opt-in beta interface.</p>
+  </header>
+
+  <section class="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <p>Install a userscript manager first: <a href="https://www.tampermonkey.net/" style="color:var(--accent)">Tampermonkey</a> (Chrome, Edge, Firefox, Safari) or Violentmonkey. Then:</p>
+    <a class="bm" href="IW-Builder-Toolkit.user.js"><span class="coin" aria-hidden="true"></span>Install IW-Builder Toolkit</a>
+    <p class="hint">The manager shows the script and asks to install it, and checks for new versions by itself. If you used "Infinite Worlds tweaks" (HiEv), "Thug's IW Display Tweaks" or the offered-options recorder, switch those off: this script does what they did. Offered options recorded by the old recorder stay in this browser and show up here.</p>
+  </section>
+
+  <section aria-labelledby="use-h" style="display:grid;gap:12px">
+    <h2 id="use-h">What it does</h2>
+    <p>Click <strong>IW</strong> at the bottom left of any IW page for the panel. Each feature has a switch there; the choices are kept in this browser.</p>
+    <div class="files">
+      <strong>Reading layout</strong><span>The turn's picture and video fit the screen; wider page, dialogs and Illustration details.</span>
+      <strong>Picture follows the text</strong><span>The picture moves down beside the text as you scroll, without pushing the page footer.</span>
+      <strong>Keyboard shortcuts</strong><span><code>1</code>-<code>3</code> pick an option, <code>4</code> the action box, <code>5</code> the AI box, <code>a</code>/<code>s</code> previous/next image, <code>e</code> image instructions, <code>g</code> generate images, arrows page Community Worlds, <code>Esc</code> closes a one-button dialog or leaves a text box. Not while you type.</span>
+      <strong>Always show secret info</strong><span>Presses Reveal secret information on every turn (Storyteller mode).</span>
+      <strong>Close the Discord popup</strong><span>Closes IW's invitation to its Discord server.</span>
+      <strong>Record offered options</strong><span>Keeps the options each turn offered (no IW export keeps them once you act). Read only. <strong>Options (n)</strong> downloads them as JSON; <strong>Clear</strong> empties the log.</span>
+      <strong>Debug export</strong><span>Every turn's debug data for the open game, as TXT and JSON: the same export as the <a href="../debug/" style="color:var(--accent)">bookmarklet</a>, but it starts at once.</span>
+      <strong>Cost export</strong><span>Your credit history with each turn's cost breakdown, as CSV and JSON. Open Credit activity first: the same as the <a href="../cost/" style="color:var(--accent)">bookmarklet</a>.</span>
+    </div>
+  </section>
+
+  <section class="note" aria-label="Notes">
+    <p>Read only apart from what you switch on: the reading tweaks press only IW's own buttons (Reveal secret information, the Discord popup's close, the keys you press), the recorder reads the page, and the exporters send IW the same requests its own buttons do. The options log is per site: the standard and beta interfaces keep separate logs.</p>
+    <p>Credits: the reading layout, picture positioning, keyboard shortcuts and Discord closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License); always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug. MIT License. Source: <a href="https://github.com/IW-Builder/IW-Builder.github.io/tree/main/script" style="color:var(--accent)">script/</a>.</p>
+  </section>
+</main>
+</body>
+</html>

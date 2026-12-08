@@ -35,4 +35,5 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add debug/index.html debug/builds
           git commit -m "Rebuild debug/index.html"
+          git pull --rebase # the userscript workflow may have pushed first (same exporter source)
           git push

@@ -1,0 +1,243 @@
+// IW-Builder Toolkit: page tweaks and exporters for Infinite Worlds, in one userscript.
+// script/build.mjs wraps this file with the userscript header and the two exporters (debug/ and cost/).
+// Every feature can be switched off from the toolkit panel (the "IW" button, bottom left); the choice is
+// kept in this browser for this site.
+
+/* global IW_EXPORTERS */
+(() => {
+  'use strict';
+  if (window.IWToolkit) return;
+
+  // ---------- IW's connection, from page load ----------
+  // The debug exporter needs IW's own WebSocket. Watching it from the start means the exporter does not have
+  // to wait for the page's next keep-alive message. Nothing is sent or changed: the page's messages pass through.
+  // Hooked again once the page has loaded, in case a script swapped in another WebSocket class.
+  function watchSocket() {
+    const proto = window.WebSocket && window.WebSocket.prototype;
+    if (!proto || proto.send.__iwToolkit) return;
+    const send = proto.send;
+    const watched = function (data) {
+      if (/\/_\/ws\//.test(this.url || '') && (!window.__iwSocket || window.__iwSocket.readyState > 1)) window.__iwSocket = this;
+      return send.call(this, data);
+    };
+    watched.__iwToolkit = true;
+    proto.send = watched;
+  }
+  watchSocket();
+
+  // ---------- Settings ----------
+  const FEATURES = {
+    layout: {label: 'Reading layout', help: 'Pictures and videos fit the screen; wider page and dialogs; wider Illustration details', on: true},
+    follow: {label: 'Picture follows the text', help: 'The turn\'s picture or video moves down beside the text as you scroll', on: true},
+    keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', on: true},
+    secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', on: true},
+    discord: {label: 'Close the Discord popup', help: 'Closes IW\'s invitation to its Discord server', on: true},
+    options: {label: 'Record offered options', help: 'Keeps the options each turn offered, which no export keeps; download them from this panel', on: true},
+  };
+  const KEY = 'iw-builder-toolkit';
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+  const on = name => saved[name] ?? FEATURES[name].on;
+  const set = (name, value) => { saved[name] = !!value; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode */ } apply(); };
+
+  const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+  const visible = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const typing = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
+  const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, {once: true}) : fn();
+
+  // ---------- Styles ----------
+  const CSS = {
+    layout: `
+      .anvil-panel-section .has-components .anvil-spacing-above-small[style="min-height: 20px; text-align: center; overflow: clip; position: relative;"] > img {
+        transition: margin-top 0.2s ease-out; width: auto !important; max-height: calc(100vh - 47px) !important; }
+      div.iw-video-player { transition: top 0.2s ease-out; width: 465px !important; height: 605px !important; }
+      div.iw-video-player video { object-fit: contain !important; }
+      div.iw-video-player, div.iw-video-player video { max-height: calc(100vh - 80px) !important; }
+      .anvil-panel-section-container { max-width: 2000px !important; }
+      .modal-lg, .modal-dialog:has(.anvil-role-saveload-dialog) { width: 90% !important; }
+      @media (min-width: 768px) { .modal-sm { width: min(90vw, max(800px, 60%)); } }`,
+  };
+  const styles = {};
+  function applyStyles() {
+    const root = document.head || document.documentElement;
+    if (!root) return; // before the page exists (run at document-start): the DOMContentLoaded call adds them
+    for (const [name, css] of Object.entries(CSS)) {
+      if (on(name) && !styles[name]) { styles[name] = document.createElement('style'); styles[name].textContent = css; root.appendChild(styles[name]); }
+      if (!on(name) && styles[name]) { styles[name].remove(); delete styles[name]; }
+    }
+  }
+
+  // ---------- Keyboard shortcuts ----------
+  const clickFirst = (sel, i = 0) => { const b = $$(sel)[i]; if (b) b.click(); };
+  document.addEventListener('keyup', e => {
+    if (!on('keys') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typing()) { if (e.key === 'Escape') document.activeElement.blur(); return; }
+    switch (e.key) {
+      case 'ArrowLeft': { const b = $$('[data-page="prev"]').pop(); if (b) b.click(); break; }
+      case 'ArrowRight': { const b = $$('[data-page="next"]').pop(); if (b) b.click(); break; }
+      case 'e':
+        if (!$$('div.modal.alert-modal').length) clickFirst('[title="View/modify image instructions"] button');
+        else $$('button.close').forEach(b => b.click());
+        break;
+      case 'g': { const s = $$('span').find(x => x.textContent.includes('Generate images for current turn')); if (s && s.parentElement) s.parentElement.click(); break; }
+      case 'a': clickFirst('div[title="Previous image"] button'); break;
+      case 's': clickFirst('div[title="Next image"] button'); break;
+      case '1': case '2': case '3': clickFirst('[anvil-role="option-button"] button', +e.key - 1); break;
+      case '4': { const t = $$('textarea')[0]; if (t) t.focus(); break; }
+      case '5': { const t = $$('textarea')[1]; if (t) t.focus(); break; }
+      case 'Escape': { const b = $$('.modal-content button').filter(visible); if (b.length === 1) b[0].click(); break; }
+    }
+  });
+
+  // ---------- Picture follows the text ----------
+  // Moves the turn's picture (and video) down as you scroll, without pushing the page footer down.
+  const imgState = new WeakMap();
+  const offsetTop = el => el.getBoundingClientRect().top + window.scrollY;
+  function positionTop(el) { // like jQuery's .position().top
+    let p = el.offsetParent;
+    while (p && p !== document.documentElement && getComputedStyle(p).position === 'static') p = p.offsetParent;
+    const parentTop = !p || p === document.documentElement || p === document.body ? 0 : offsetTop(p) + (parseFloat(getComputedStyle(p).borderTopWidth) || 0);
+    return offsetTop(el) - parentTop - (parseFloat(getComputedStyle(el).marginTop) || 0);
+  }
+  let skip = 0;
+  function follow() {
+    const images = $$('div.column-panel.col-padding-huge').filter(d => d.querySelector('img') && !d.classList.contains('anvil-role-full-height-form'));
+    const videos = $$('div.iw-video-player');
+    if (!images.length && !videos.length) return;
+    const img = images[0] && images[0].querySelector('img');
+    if (!img) return;
+    const holder = $$('.anvil-role-full-height-form > div').find(d => d.contains(img));
+    if (!holder) return;
+    const bar = document.querySelector('header.iw-top-bar');
+    const pos = Math.floor(Math.max(0, document.documentElement.scrollTop - Math.ceil(positionTop(holder)) + (bar ? bar.offsetHeight : 0)));
+    const mtop = parseFloat(getComputedStyle(img).marginTop) || 0, diff = pos - mtop;
+    const st = imgState.get(img) || {}; imgState.set(img, st);
+    const turn = $$('.anvil-role-secondary-text .label-text').filter(x => x.textContent.includes('Turn number')).map(x => x.textContent).join('');
+    let limit = Infinity;
+    if (st.turn !== turn) { st.turn = turn; delete st.limit; skip = 3; }
+    else if (diff < -80) delete st.limit;
+    else limit = st.limit ?? Infinity;
+    const loaded = $$('i.left.fa-redo, i.left.fa-floppy-o').some(visible);
+    if (!loaded) limit = Infinity;
+    if ((pos <= limit || mtop < limit) && Math.abs(diff) >= 4) {
+      const footerEl = document.querySelector('[anvil-role="footer-panel"]'), footer = footerEl ? offsetTop(footerEl) : Infinity;
+      img.style.marginTop = Math.min(pos, limit) + 'px';
+      videos.forEach(v => { v.style.top = Math.min(pos, limit) + 'px'; });
+      if (loaded && skip-- <= 0 && diff > 0) {
+        setTimeout(() => { // if the footer moved down, the picture went too far: hold it there
+          const f = document.querySelector('[anvil-role="footer-panel"]');
+          if (f && offsetTop(f) > footer + 4) {
+            const newLimit = Math.round((parseFloat(getComputedStyle(img).marginTop) || 0) + footer - offsetTop(f));
+            st.limit = newLimit; img.style.marginTop = newLimit + 'px';
+            videos.forEach(v => { v.style.top = newLimit + 'px'; });
+          }
+        }, 100);
+      }
+    }
+  }
+
+  // ---------- Always show secret info, close the Discord popup ----------
+  function revealSecrets() {
+    for (const b of $$('[title^="Reveal secret information"] button')) if (visible(b) && b.querySelector('i.fa-eye')) b.click();
+  }
+  function closeDiscord() {
+    if (document.querySelector('.modal-content a[href="https://discord.gg/eJKbKwdArY"]')) $$('.modal-content .btn-success').forEach(b => b.click());
+  }
+
+  // ---------- Record offered options ----------
+  // IW shows the offered options only while a turn waits for your action, and neither Export story nor the debug
+  // export keeps them afterwards. Every 1.5 seconds this reads the turn heading and the option buttons, and stores
+  // {world, character, turn, options} in this browser once the turn is idle. Read only: no clicks, no requests.
+  const DB = 'iw-options-log', STORE = 'turns';
+  const openDb = () => new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath: 'key'});
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (mode, fn) => { const db = await openDb(); return new Promise((res, rej) => { const t = db.transaction(STORE, mode), q = fn(t.objectStore(STORE)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  const options = {
+    list: () => tx('readonly', s => s.getAll()),
+    clear: async () => { await tx('readwrite', s => s.clear()); lastOptions = ''; refreshPanel(); },
+  };
+  function heading() { // "<world> - <character>, turn <n>"
+    const h = $$('h1,h2,h3,h4,div,span').find(e => e.children.length === 0 && /,\s*turn\s+\d+\s*$/i.test(norm(e.textContent)) && visible(e));
+    const m = h && norm(h.textContent).match(/^(.*?)\s*[-–—]\s*(.*?),\s*turn\s+(\d+)\s*$/i);
+    return m ? {world: m[1], character: m[2], turn: +m[3]} : null;
+  }
+  function offered() { // the option buttons sit above "Or type any action you want below"
+    const label = $$('body *').find(e => e.children.length === 0 && /Or type any action you want below/i.test(e.textContent) && visible(e));
+    if (!label) return null;
+    return $$('button').filter(b => visible(b) && (b.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING) && norm(b.innerText).length >= 12 && !b.closest('[role=dialog],.modal'))
+      .map(b => norm(b.innerText)).slice(-6);
+  }
+  let lastOptions = '';
+  async function recordOptions() {
+    try {
+      const h = heading();
+      if (!h || $$('button,a').some(b => visible(b) && /^Cancel turn$/i.test(norm(b.innerText))) || !$$('button').some(b => visible(b) && /^Take action$/i.test(norm(b.innerText)))) return;
+      const o = offered(); if (!o || !o.length) return;
+      const key = h.world + '|' + h.character + '|' + h.turn, sig = key + '|' + o.join('␟');
+      if (sig === lastOptions) return; lastOptions = sig;
+      await tx('readwrite', s => s.put({key, ...h, options: o, seenAt: new Date().toISOString()}));
+      refreshPanel();
+    } catch (e) { console.warn('IW-Builder Toolkit, options:', e); }
+  }
+  async function downloadOptions() {
+    const all = await options.list();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 1)], {type: 'application/json'}));
+    a.download = 'IW-Options-' + new Date().toISOString().slice(0, 19).replaceAll(':', '-') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // ---------- Panel ----------
+  let panel, button;
+  function buildPanel() {
+    button = document.createElement('button');
+    button.textContent = 'IW'; button.title = 'IW-Builder Toolkit';
+    button.style.cssText = 'position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483646;padding:3px 8px;border-radius:6px;border:1px solid #6b5fb5;background:#1b1830;color:#eee;font:12px system-ui,sans-serif;opacity:.6;cursor:pointer';
+    panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;left:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 30px);z-index:2147483646;width:min(340px,calc(100vw - 16px));box-sizing:border-box;padding:10px 12px;border-radius:10px;background:#1b1830;color:#eee;font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5);border:1px solid #6b5fb5;display:none';
+    button.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; refreshPanel(); };
+    document.body.append(panel, button);
+  }
+  const act = (label, title, fn) => { const b = document.createElement('button'); b.textContent = label; b.title = title; b.style.cssText = 'margin:4px 6px 0 0;padding:4px 9px;border-radius:6px;border:1px solid #888;background:#2a2645;color:#eee;font:inherit;cursor:pointer'; b.onclick = fn; return b; };
+  async function refreshPanel() {
+    if (!panel) return;
+    let count = 0; try { count = (await options.list()).length; } catch { /* no IndexedDB */ }
+    button.textContent = on('options') && count ? 'IW · ' + count : 'IW';
+    if (panel.style.display === 'none') return;
+    panel.replaceChildren();
+    const h = document.createElement('div'); h.textContent = 'IW-Builder Toolkit'; h.style.cssText = 'font-weight:600;margin-bottom:6px'; panel.append(h);
+    for (const [name, f] of Object.entries(FEATURES)) {
+      const row = document.createElement('label'); row.title = f.help; row.style.cssText = 'display:flex;gap:8px;align-items:center;margin:3px 0;cursor:pointer';
+      const box = document.createElement('input'); box.type = 'checkbox'; box.checked = on(name); box.onchange = () => set(name, box.checked);
+      row.append(box, document.createTextNode(f.label)); panel.append(row);
+    }
+    const tools = document.createElement('div'); tools.style.marginTop = '6px';
+    tools.append(
+      act('Debug export', 'Every turn\'s debug data for the open game (TXT and JSON). Not while a turn is generating.', () => { panel.style.display = 'none'; IW_EXPORTERS.debug(); }),
+      act('Cost export', 'Your credit history with each turn\'s cost breakdown (CSV and JSON). Open Credit activity first.', () => { panel.style.display = 'none'; IW_EXPORTERS.cost(); }),
+      act('Options (' + count + ')', 'Download the recorded offered options (JSON)', downloadOptions),
+      act('Clear', 'Empty the recorded offered options', () => { if (confirm('Delete the ' + count + ' recorded turns of offered options?')) options.clear(); }),
+    );
+    panel.append(tools);
+  }
+
+  // ---------- Start ----------
+  function apply() { applyStyles(); refreshPanel(); }
+  applyStyles();
+  ready(() => {
+    watchSocket(); applyStyles(); buildPanel(); refreshPanel();
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return; queued = true;
+      requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); });
+    }).observe(document.body, {childList: true, subtree: true});
+    setInterval(() => { if (on('follow')) try { follow(); } catch { /* the page is between views */ } }, 200);
+    setInterval(() => { if (on('options')) recordOptions(); }, 1500);
+  });
+
+  window.IWToolkit = {version: typeof IW_TOOLKIT_VERSION === 'string' ? IW_TOOLKIT_VERSION : 'source', features: Object.keys(FEATURES), on, set,
+    debugExport: () => IW_EXPORTERS.debug(), costExport: () => IW_EXPORTERS.cost(), options};
+})();

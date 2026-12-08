@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "generatedAt": "2026-12-08T15:01:20+00:00",
+  "generatedAt": "2026-12-08T17:06:35+00:00",
   "files": [
     {
       "path": "Authoring-Prompt.md",
@@ -14,8 +14,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 11689,
-      "sha256": "90c4a0c75f4b8594276a65dc34eae5cedda402f1bf61a3af503c8e5312be5dbb"
+      "bytes": 11879,
+      "sha256": "442d17ff67262e71b7a290b2dd58c84ea343db2bae179106fc06123c6dd91601"
     },
     {
       "path": "World-Template.json",
@@ -495,7 +495,7 @@
     {
       "path": "llms.txt",
       "bytes": 27449,
-      "sha256": "07fbf037ed0d7f5acd39c055ecd1d2120b20cce614d127e580ad8393179d4356"
+      "sha256": "9b34351d71a89a112599ca6f2372f674de3223aeec24853a7f5e6c7c0a4c292d"
     },
     {
       "path": "reference/Characters.md",
