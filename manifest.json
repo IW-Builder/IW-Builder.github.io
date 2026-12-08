@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "generatedAt": "2026-12-08T17:06:35+00:00",
+  "generatedAt": "2026-12-08T17:33:37+00:00",
   "files": [
     {
       "path": "Authoring-Prompt.md",
@@ -124,8 +124,8 @@
     },
     {
       "path": "cost/IW-Cost-Exporter-bookmarklet.js",
-      "bytes": 8480,
-      "sha256": "ac7c871e4c1a5ca44061ddcf27717a9f1043f85369443acf31f4b35977baccc1"
+      "bytes": 8476,
+      "sha256": "aff8b009a699e2719a7258d7a3c61399d74972e59f77e1d697bf3aae42c3c9f3"
     },
     {
       "path": "cost/README.md",
@@ -134,8 +134,8 @@
     },
     {
       "path": "cost/index.html",
-      "bytes": 20392,
-      "sha256": "e908a956b398feea682dd9cc38b3ed0d346d320de9a19e75140ea197ed7cc13e"
+      "bytes": 20388,
+      "sha256": "30708a4d8f4a5cb3f3ae6e3e6a88daa5e442fa2007b11baa5b61621847bd937d"
     },
     {
       "path": "examples/Payloads.md",

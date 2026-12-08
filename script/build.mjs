@@ -1,8 +1,8 @@
 // Builds script/IW-Builder-Toolkit.user.js from script/src/toolkit.js and the two exporters' readable sources
 // (debug/IW-Debug-Exporter-bookmarklet.js, cost/IW-Cost-Exporter-bookmarklet.js), so the bookmarklets and the
 // userscript run the same code. No dependencies: node script/build.mjs from the repo root.
-// The version is the time of the newest commit that touched any source, so every change Tampermonkey should
-// install gets a higher number, and rebuilding without a change gives the same file.
+// VERSION is set by hand: raise it with any change users should get, because Tampermonkey installs an update only
+// when the number goes up. The date line under the header is the newest commit that touched a source.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 
@@ -10,10 +10,12 @@ const SOURCES = ['script/src/toolkit.js', 'script/build.mjs', 'debug/IW-Debug-Ex
 const OUT = 'script/IW-Builder-Toolkit.user.js';
 const URL = 'https://iw-builder.github.io/' + OUT;
 
-let stamp = '';
-try { stamp = execFileSync('git', ['log', '-1', '--format=%cd', '--date=format-local:%Y%m%d%H%M', '--', ...SOURCES], {encoding: 'utf8', env: {...process.env, TZ: 'UTC'}}).trim(); } catch { /* not a git checkout */ }
-if (!stamp) stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 12);
-const version = '1.0.' + stamp;
+const VERSION = '1.1.0';
+
+let updated = '';
+try { updated = execFileSync('git', ['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M', '--', ...SOURCES], {encoding: 'utf8', env: {...process.env, TZ: 'UTC'}}).trim(); } catch { /* not a git checkout */ }
+if (!updated) updated = new Date().toISOString().slice(0, 16).replace('T', ' ');
+const version = VERSION;
 
 // An exporter's source minus its opening comment (the bookmarklet notes), as the body of a function.
 const exporter = path => {
@@ -27,8 +29,8 @@ const out = `// ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
 // @version      ${version}
-// @description  Infinite Worlds reading tweaks (picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button.
-// @author       IW-Builder; tweaks adapted from HiEv and Thug
+// @description  Infinite Worlds reading tweaks (picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
+// @author       UhhWeForgotDre
 // @license      MIT
 // @match        https://infiniteworlds.app/*
 // @match        https://ui-open-beta.infinite-worlds.enterprise.anvil.app/*
@@ -39,6 +41,7 @@ const out = `// ==UserScript==
 // @updateURL    ${URL}
 // @downloadURL  ${URL}
 // ==/UserScript==
+// Updated: ${updated} UTC
 
 /* Built by script/build.mjs from script/src/toolkit.js, debug/IW-Debug-Exporter-bookmarklet.js and
  * cost/IW-Cost-Exporter-bookmarklet.js (https://iw-builder.github.io/script/). Edit those, not this file.
@@ -78,4 +81,4 @@ const IW_EXPORTERS = {
 ${toolkit}`;
 new Function(out);
 writeFileSync(OUT, out);
-console.log(OUT + ' ' + version + ', ' + out.length + ' chars');
+console.log(OUT + ' ' + version + ' (' + updated + ' UTC), ' + out.length + ' chars');
