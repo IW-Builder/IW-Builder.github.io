@@ -1,10 +1,10 @@
 /* IW Cost Exporter - bookmarklet edition (readable source).
- * Use on infiniteworlds.app: open Credit activity, then click the bookmark.
+ * Use on infiniteworlds.app (or IW's beta interface): open Credit activity, then click the bookmark.
  * Collects your full credit history and downloads CSV + JSON. Read-only.
  */
 (() => {
   if (window.__iwCostsRunning) { alert('IW Cost Exporter is already running.'); return; }
-  if (!/infiniteworlds\.app$/.test(location.hostname)) { alert('Open infiniteworlds.app first, then click the bookmark.'); return; }
+  if (!/(^|\.)infiniteworlds\.app$|\.infinite-worlds\.enterprise\.anvil\.app$/.test(location.hostname)) { alert('Open Infinite Worlds first (infiniteworlds.app or its beta interface), then click the bookmark.'); return; }
   window.__iwCostsRunning = true;
 
   // Status box

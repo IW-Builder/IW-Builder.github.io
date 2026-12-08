@@ -1,6 +1,6 @@
 # Editor and UI reference
 
-Current through 2026-11-06. This covers observed authoring, play and troubleshooting surfaces, not every menu. [DOCUMENTED] means editor guidance; [RUNTIME] means observed behavior. Unlisted fields are not necessarily unsupported.
+Current through 2026-12-08. This covers observed authoring, play and troubleshooting surfaces, not every menu. [DOCUMENTED] means editor guidance; [RUNTIME] means observed behavior. Unlisted fields are not necessarily unsupported.
 
 ## Terminology for users
 
@@ -115,6 +115,36 @@ Community-reported sandbox results, not tested by the kit [UNKNOWN]: a gate test
 The header shows the credit balance and the remaining daily free turns (3 per day observed). **Credits > Credit activity >** a turn **> Cost breakdown** splits Inputs and Outputs into instructions, trackers, STM (recent story), LTM (memory: NPC cards from turn 1, summaries after the first compression, as STM drops) and other; thinking models add an output category. Breakdown values are rounded decimals: the list can differ from the balance change by a credit. IW downloads your whole credit history itself (since November 2026), but only each turn's total; for every turn's breakdown use the kit's [IW Cost Exporter](https://iw-builder.github.io/cost/).
 
 Cost per turn depends on the model (the picker shows a typical range) and rises with story length. A failed opening is refunded; Continue game after an ending costs nothing. Per-model rates, what is billed and how to estimate a world's cost are in [Estimating cost](Cost.md).
+
+## Saves, ongoing games and exports
+
+Observed 2026-12-08. The two interfaces share these menus and dialogs (the menus, Load game and Illustration options were checked in both; the rest in the beta).
+
+- **Menu > Load game** and **Menu > Save game** open one dialog with three tabs: **Ongoing games**, **Saved games** and **Recently deleted**. It has a search, a sort (date, name or turn number; newest or oldest first) and folders (**New folder**; a saved game's menu has **Move to...**). A saved game's menu: Load, Move to..., Rename..., Delete. An ongoing game's menu: Load game, **Archive to saved games**, Rename, Delete. Save game adds **New save** (asks for a name, prefilled "Save 1") and **Overwrite** (enabled once a save is selected).
+- Deleted games and saves go to **Recently deleted** for 30 days, with Restore and Delete now.
+- **Menu > Ongoing games (N)** lists the five most recent with the current one tagged **Playing here**, then **See all ongoing games (N)**.
+- **Menu > Image style** opens a style picker: the current style, this world's default, the standard styles (with niche models) and **Create a new style**, then Apply style.
+- **Menu > Export story** includes at most 100 turns per export, chosen as numbers or ranges ("1, 3-5, 8").
+- **Settings > Illustration options**: automatic generation is Every turn, When the illustration subject changes, or Never; alternatives per turn are "1 image", "2 images" or "3 images".
+- The model picker lists each model's typical credits per turn and daily free turns; niche models are behind **Show niche models**. Current figures are in [Current-AI-Profiles.json](Current-AI-Profiles.json).
+
+## Beta interface (opt-in)
+
+From December 2026 IW offers an opt-in beta interface at its own address (`ui-open-beta.infinite-worlds.enterprise.anvil.app`), on the same account, worlds and games. It replaces how you find and start worlds; the turn page, the world editor, World debug tools, Storyteller mode and the dialogs above are the same as in the standard interface. Observed 2026-12-08, before any turn was played in it.
+
+| Task | Standard interface | Beta interface |
+| --- | --- | --- |
+| Arrive | Opens the last game | Opens **Home**: Continue where you left off (the last game with Resume Adventure, then three more), For You, Discover, Make your own world, My Worlds, and **All ongoing and saved games** (opens Load game). **Customise home page** chooses and orders these rows |
+| Find your worlds | Menu > World Browser > Your Worlds (pages of 10/20/50) | **My Worlds** tab: rows for My workshop (created or edited), From elsewhere (copies), Bookmarked and All my worlds, each with a search box; **Customise carousels** |
+| Find community worlds | World Browser > Community Worlds | **Discover** tab (Trending and more rows; Show NSFW worlds and Show mature worlds switches) |
+| Publish | Button at the foot of the World Browser | **Published** tab: Publish one of your worlds, Author name, your published worlds |
+| Play, edit, copy, share, delete a world | Buttons on the world's card | Click the card: a details window (version, description, characters) with **Play**, **Edit**, and icons for Bookmark, Share this world, Make a copy and Delete this world. The same world can appear in several rows |
+| Leave a game for the worlds | Menu > World Browser | Menu > **Home** |
+| Choose a character | Character cards, each with its start choices and Choose character | **Choose your character** window: pick a character from the strip (or Previous/Next), its details, then **Your choices** (the world's start-of-game dropdowns and text boxes), **Customize character** (name and description edited in place, Make a new portrait, Done customizing; "Your changes are just for this adventure"), **AI model: <name>** (opens the picker) and **Play as <name>** |
+
+In the beta, **Play as <name>** starts the game and its first turn at once, like Choose character in the standard interface. Start choices belong to the character on screen: switching characters puts them back to the world's defaults, so pick the character first, then set the choices.
+
+Share links made in the beta use the beta's address (`…/shared/<code>`). Phones get a bottom tab bar (Home, Discover, My Worlds, Published).
 
 ## Characters, images and models
 

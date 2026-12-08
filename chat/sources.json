@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "f8192c1394b44b97c0d1d286e073d1bc5c0f83bdcdcbdcbfd755f62ccd89b78a"
+    "sha256": "10e33a35f793196836da1ba573bfa2b51e5507b0cdf56f569ca35df96e7f432f"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -60,7 +60,7 @@
       "reference/Editor-UI.md",
       "reference/Cost.md"
     ],
-    "sha256": "1dba2e017f001648b31659b0131e233eab0e0c6901b2bcb079d424d21246622f"
+    "sha256": "788dfb2dabdea877e403742d8a7c21c0825fbe6aef925f82d7f4fc81b330b3da"
   },
   "IW-Reference-5.txt": {
     "sourceFiles": [
@@ -69,7 +69,7 @@
       "examples/index.json",
       "reference/Current-AI-Profiles.json"
     ],
-    "sha256": "d901fef0e79c1eb75117cba444d4f57fdc5430635ed9a3341c7f998fdc76eb25"
+    "sha256": "494d9799813f342477d6cbbb0653c03373287b26bc2c8a5b24cc56950425d171"
   },
   "IW-Reference-6.txt": {
     "sourceFiles": [
