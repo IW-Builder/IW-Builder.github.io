@@ -20,6 +20,7 @@ Use tracker and trigger **Names**, not IDs, unless the user requests IDs. Distin
 | Change other characters / Change other character data | `effectChangeOtherCharacters`; picker/panel labels differ |
 | Trigger at start of game / Or mid-game | `triggerOnStartOfGame` / `triggerMidGame` |
 | Allow triggering multiple times | `canTriggerMoreThanOnce` |
+| Cooldown (turns), beside it | `cooldownTurns` (text: a number or a bare PawScript expression; see [Schema](Schema.md)) |
 | Hide this item even in Storyteller Mode / Extra-hidden | `hidden_boring` or `ai_only_boring`; display filtering |
 | Change starting values of Tracked Items (if applicable) | `allowChangeCharacterItemValues`; character-selection permission. Default false; true lets the player type a custom starting value, including one outside a dropdown's choices |
 | Custom Evaluation / Description / Summarisation | `evaluationRequest` / `descriptionRequest` / `summaryRequest` |
@@ -195,6 +196,7 @@ These are the character-customization controls; account-role permissions are a s
 | Change character name | allowChangeCharacterName | Starting-character customization |
 | Change character description | allowChangeCharacterDescription | Starting-character customization |
 | Change character skills | allowChangeCharacterSkills | Starting-character customization |
+| Unlimited skill points | allowUnlimitedSkillPoints | With Change character skills: off (default), a customized character's skill levels must add up to the premade's total (3 and 3 can become 4 and 2, not 5 and 2); on, each skill is set freely up to its cap of 5 |
 | Select other portraits from that character's gallery | allowChangeCharacterPortrait | Existing portrait choices |
 | Create a new portrait | allowChangeCharacterNewPortrait | New portrait creation permission |
 | Change starting values of Tracked Items | allowChangeCharacterItemValues | Applicable character-scoped starting values |

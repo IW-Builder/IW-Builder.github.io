@@ -564,7 +564,7 @@ Read this overview before saying a trigger cannot do something. It lists every c
 
 ## Trigger gates and composition
 
-Start of game, Or mid-game, repeat eligibility and advanced logic are trigger settings, not additional effect types. The effect picker changes with Start mode: Start offers background, first-action and Other Character changes and omits Give information and Fire random trigger. Normal condition lists are And; nested groups support And, Or and None Of. Native And/Or and PawScript boolean expressions short-circuit. Empty ordinary condition lists do not run automatically. Start compatibility is effect-specific; see [Triggers](Triggers.md).
+Start of game, Or mid-game, repeat eligibility, the repeat cooldown (`cooldownTurns`, [Schema](Schema.md)) and advanced logic are trigger settings, not additional effect types. The effect picker changes with Start mode: Start offers background, first-action and Other Character changes and omits Give information and Fire random trigger. Normal condition lists are And; nested groups support And, Or and None Of. Native And/Or and PawScript boolean expressions short-circuit. Empty ordinary condition lists do not run automatically. Start compatibility is effect-specific; see [Triggers](Triggers.md).
 
 ## Conditions
 
@@ -853,7 +853,7 @@ Tracker definitions use an ID, display name, explicit variableName, dataType, vi
 
 dataType values: text, number, yaml, xml. Lists and booleans live inside YAML; there is no native boolean/list dataType. `initialValue` is a JSON string even for numeric or structured content. The editor does not enforce numeric-only input in Number controls, so use numeric literals when calculations depend on them.
 
-visibility values: everyone, player_only, ai_only, ai_only_boring, hidden, hidden_boring. Trigger flags: an export writes `canTriggerMoreThanOnce` only when it is true, so in a shared export a trigger without the key is one-shot, and an "hourly" or "nightly" trigger without it fires once per game [OBSERVED in three community exports; not run].
+visibility values: everyone, player_only, ai_only, ai_only_boring, hidden, hidden_boring. Trigger flags: an export writes `canTriggerMoreThanOnce` only when it is true, so in a shared export a trigger without the key is one-shot, and an "hourly" or "nightly" trigger without it fires once per game [OBSERVED in three community exports; not run]. A repeatable trigger can also carry `cooldownTurns`, the editor's **Cooldown (turns)**, shown only while Allow triggering multiple times is ticked: text holding a number or a bare PawScript expression (`"3"`, `"$game.turn_number % 2 + 1"`). The key is absent until the field is first edited, an emptied field exports as `""`, and it stays in the export when the trigger is switched back to one-shot [OBSERVED, editor export 2026-12-08]. Whether the wait counts from the last firing or from the last eligible turn is untested.
 
 Hidden trackers remain readable by scripts. A world export (the world JSON) always includes every tracker, hidden ones too, whatever the player settings, so a tracker missing from a world export does not exist. A story export leaves hidden trackers out while Storyteller mode is off and includes them when it is on [OBSERVED, editor].
 
@@ -1658,7 +1658,7 @@ Optional patterns; trigger order is execution order.
 
 **Periodic AI updates.** Unlock a large, slow-changing tracker on `$game.turn_number % N = k` and relock on `% N = k + 1`; it is rewritten one turn in N.
 
-**Cooldowns.** Stamp the turn in the effect and gate on `$last_x <= 0 or $game.turn_number > $last_x + 3`. A very large stamp disables the trigger for good.
+**Cooldowns.** For a whole repeatable trigger, set its **Cooldown (turns)** (`cooldownTurns`, a number or an expression). Keep a script stamp when the wait must be shown to the player or AI, or covers only part of what a trigger does: stamp the turn in the effect and gate on `$last_x <= 0 or $game.turn_number > $last_x + 3`. A very large stamp disables the trigger for good.
 
 **Rising-chance timer.** For an event that should grow more likely the longer it hasn't happened, use a repeatable trigger whose random chance is an expression on a since-last-event counter (`1.25 * $turns_since_change` percent). The pressure builds with no fixed schedule. Let the same trigger reset the counter when it fires, rather than leaving the reset to the AI [PATTERN, one community world]; the trigger reset is a design response.
 
@@ -1876,6 +1876,7 @@ Use tracker and trigger **Names**, not IDs, unless the user requests IDs. Distin
 | Change other characters / Change other character data | `effectChangeOtherCharacters`; picker/panel labels differ |
 | Trigger at start of game / Or mid-game | `triggerOnStartOfGame` / `triggerMidGame` |
 | Allow triggering multiple times | `canTriggerMoreThanOnce` |
+| Cooldown (turns), beside it | `cooldownTurns` (text: a number or a bare PawScript expression; see [Schema](Schema.md)) |
 | Hide this item even in Storyteller Mode / Extra-hidden | `hidden_boring` or `ai_only_boring`; display filtering |
 | Change starting values of Tracked Items (if applicable) | `allowChangeCharacterItemValues`; character-selection permission. Default false; true lets the player type a custom starting value, including one outside a dropdown's choices |
 | Custom Evaluation / Description / Summarisation | `evaluationRequest` / `descriptionRequest` / `summaryRequest` |
@@ -2051,6 +2052,7 @@ These are the character-customization controls; account-role permissions are a s
 | Change character name | allowChangeCharacterName | Starting-character customization |
 | Change character description | allowChangeCharacterDescription | Starting-character customization |
 | Change character skills | allowChangeCharacterSkills | Starting-character customization |
+| Unlimited skill points | allowUnlimitedSkillPoints | With Change character skills: off (default), a customized character's skill levels must add up to the premade's total (3 and 3 can become 4 and 2, not 5 and 2); on, each skill is set freely up to its cap of 5 |
 | Select other portraits from that character's gallery | allowChangeCharacterPortrait | Existing portrait choices |
 | Create a new portrait | allowChangeCharacterNewPortrait | New portrait creation permission |
 | Change starting values of Tracked Items | allowChangeCharacterItemValues | Applicable character-scoped starting values |

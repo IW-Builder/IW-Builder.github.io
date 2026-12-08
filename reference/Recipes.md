@@ -217,7 +217,7 @@ Optional patterns; trigger order is execution order.
 
 **Periodic AI updates.** Unlock a large, slow-changing tracker on `$game.turn_number % N = k` and relock on `% N = k + 1`; it is rewritten one turn in N.
 
-**Cooldowns.** Stamp the turn in the effect and gate on `$last_x <= 0 or $game.turn_number > $last_x + 3`. A very large stamp disables the trigger for good.
+**Cooldowns.** For a whole repeatable trigger, set its **Cooldown (turns)** (`cooldownTurns`, a number or an expression). Keep a script stamp when the wait must be shown to the player or AI, or covers only part of what a trigger does: stamp the turn in the effect and gate on `$last_x <= 0 or $game.turn_number > $last_x + 3`. A very large stamp disables the trigger for good.
 
 **Rising-chance timer.** For an event that should grow more likely the longer it hasn't happened, use a repeatable trigger whose random chance is an expression on a since-last-event counter (`1.25 * $turns_since_change` percent). The pressure builds with no fixed schedule. Let the same trigger reset the counter when it fires, rather than leaving the reset to the AI [PATTERN, one community world]; the trigger reset is a design response.
 

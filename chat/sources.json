@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "10e33a35f793196836da1ba573bfa2b51e5507b0cdf56f569ca35df96e7f432f"
+    "sha256": "9ceee1e13c89f22b480c4b187f9a369ae2eb40518a2c1739177cac076962d16c"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -36,7 +36,7 @@
       "reference/Trigger-Catalog.md",
       "reference/Portable-Banks.md"
     ],
-    "sha256": "61e9d3021e0e5fb790834d10c396821a430a4546e99ed23f66a996f62bb10933"
+    "sha256": "86a4cf1d3212272744fd50569c361ce303b700b9b8e76222b22367cc0d56abd5"
   },
   "IW-Reference-2.txt": {
     "sourceFiles": [
@@ -46,13 +46,13 @@
       "reference/Runtime.md",
       "reference/Characters.md"
     ],
-    "sha256": "409e237ef1ecb3d72c4bb95aa08aeb4f30dd068bdd867e222f809115919e0cb2"
+    "sha256": "8b516dcfd9bbb3161b565fa6d3c5e4deecc457ae2307556224a9e7e3f5c530a3"
   },
   "IW-Reference-3.txt": {
     "sourceFiles": [
       "reference/Recipes.md"
     ],
-    "sha256": "91712ce08d9482650c1e9ede3b632850c3234602082a8127b01eca67145d1c3e"
+    "sha256": "627847892b0c42ce2599c70e542533dc4ffdc42269664588682c54304ac5faee"
   },
   "IW-Reference-4.txt": {
     "sourceFiles": [
@@ -60,7 +60,7 @@
       "reference/Editor-UI.md",
       "reference/Cost.md"
     ],
-    "sha256": "788dfb2dabdea877e403742d8a7c21c0825fbe6aef925f82d7f4fc81b330b3da"
+    "sha256": "b623315b65525badf9bec1f28bc60747b41adb9cd7356530fe1fc1fd66b5a50e"
   },
   "IW-Reference-5.txt": {
     "sourceFiles": [
@@ -131,6 +131,6 @@
       "tools/story_export.py",
       "tools/plot_compile.py"
     ],
-    "sha256": "67d2882660b4ad084d71fec1f2ddb563350be24befb4000faadda8b51ea2b39a"
+    "sha256": "b9b9e7ab921858659f92d200b7ddd74b7e36c6d346fdbf6e5bae56d300dffefb"
   }
 }
