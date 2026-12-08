@@ -107,6 +107,11 @@ summary{cursor:pointer;color:var(--accent);font-size:13px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 26px}
 .world-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .world-head .sw{width:14px;height:14px}
+.badge{display:inline-block;font-size:11px;font-weight:600;line-height:16px;border:1px solid currentColor;border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
+.badge.up{color:var(--s3)}.badge.down{color:var(--s8)}.badge.hot{color:var(--s2)}.badge.flat{color:var(--muted)}
+#hotTable{min-width:780px}
+#hotTable td:first-child{min-width:190px}
+#hotTable td.n{white-space:nowrap}
 .tag{font-size:12px;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 #tip{position:fixed;pointer-events:none;z-index:10;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.15);max-width:280px;white-space:pre-line}
 footer{color:var(--muted);font-size:12px;margin-top:30px}
@@ -128,7 +133,7 @@ try { const t = localStorage.getItem("iwstats-theme"); if (t === "light" || t ==
     <input id="file" type="file" accept=".csv,text/csv" multiple class="hidden">
     <button id="clear" class="ghost hidden" type="button">Clear all</button>
   </div>
-  <p class="note" style="margin-top:10px">One file per world. A second export of the same world replaces the older one (the date in the file name decides). Worlds created with the <a href="https://github.com/IW-Builder/IW-Builder.github.io">IW-Builder</a> house kit also carry <code>Stats:</code> markers, charted per world below. To add them to your own world, start from the <a href="stats-starter.json" download>Stats Starter world</a> (<a href="https://github.com/IW-Builder/IW-Builder.github.io/blob/main/stats/README.md#add-the-markers-to-your-own-world">how to copy it</a>).</p>
+  <p class="note" style="margin-top:10px">One file per world, or several exports of the same world from different days: the newest is shown, and the older ones add how many players and games are new since then (the date in the file name decides). Worlds created with the <a href="https://github.com/IW-Builder/IW-Builder.github.io">IW-Builder</a> house kit also carry <code>Stats:</code> markers, charted per world below. To add them to your own world, start from the <a href="stats-starter.json" download>Stats Starter world</a> (<a href="https://github.com/IW-Builder/IW-Builder.github.io/blob/main/stats/README.md#add-the-markers-to-your-own-world">how to copy it</a>).</p>
   <div id="chips" class="chips"></div>
   <p id="exampleNote" class="flag hidden" style="text-align:left">Showing example data: three made-up worlds with invented numbers, in the same format as a real export. Load your own CSV files to replace them.</p>
   <div id="errors"></div>
@@ -140,6 +145,17 @@ try { const t = localStorage.getItem("iwstats-theme"); if (t === "light" || t ==
     <p class="note">Totals across the worlds ticked above. Player counts are added per world: IW does not say whether the same person played two worlds.</p>
     <div id="tiles" class="tiles"></div>
     <div class="scroll"><table id="compare"></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Hot and trending</h2>
+    <p class="note" id="hotNote"></p>
+    <div id="hotFlag"></div>
+    <div class="scroll"><table id="hotTable"></table></div>
+    <h3>Turns in the last 7 days, day by day</h3>
+    <p class="note">Each point adds up the 7 days ending that day, so one busy day doesn't swing the line. It starts once a world has 7 days of play behind it.</p>
+    <div id="rollLegend" class="legend"></div>
+    <div id="roll"></div>
   </section>
 
   <section class="panel">
@@ -240,6 +256,8 @@ function readStats(text){
 
 function nameFromFile(fn){
   let base = fn.replace(/\.csv$/i, "").replace(/\s*\(\d+\)$/, "");
+  // a file saved with underscores for spaces ("My_World_stats_2026-12-08.csv"); "__" was ": "
+  if (!/\s/.test(base) && /_stats_\d{4}-\d{2}-\d{2}/i.test(base)) base = base.replace(/__/g, ": ").replace(/_/g, " ");
   const m = base.match(/^(.*?)\s+stats\s+(\d{4}-\d{2}-\d{2})(.*)$/i);
   if (m) return {name:m[1].trim().replace(/_ /g, ": "), date:m[2]};
   return {name:base.trim(), date:""};
@@ -429,9 +447,50 @@ function markersHTML(w){
 }
 
 /* ---------- render ---------- */
+/* ---------- recent play ---------- */
+const DAY = 864e5;
+const addDays = (iso, n) => new Date(Date.parse(iso + "T00:00Z") + n * DAY).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(b + "T00:00Z") - Date.parse(a + "T00:00Z")) / DAY);
+const isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+// turns and per-day players over the days from..to (a day with no row had no turns)
+function sumDays(d, from, to){
+  const r = {turns:0, playerDays:0, peak:0, playersKnown:true};
+  for (const [day, e] of Object.entries(d.days)){
+    if (!isDay(day) || day < from || day > to) continue;
+    const t = e.Turns || 0; r.turns += t;
+    if (e.Players == null){ if (t) r.playersKnown = false; } else { r.playerDays += e.Players; r.peak = Math.max(r.peak, e.Players); }
+  }
+  return r;
+}
+// The export day is only partly played, so the windows end the day before it.
+function recent(w){
+  const days = Object.keys(w.data.days).filter(isDay).sort();
+  if (!days.length) return null;
+  const end = w.date || days[days.length - 1], last = addDays(end, -1), first = days[0];
+  const cur = sumDays(w.data, addDays(last, -6), last), prev = sumDays(w.data, addDays(last, -13), addDays(last, -7));
+  const month = sumDays(w.data, addDays(last, -27), last);
+  let trend;
+  if (!cur.turns) trend = {label:"Quiet", cls:"flat", tip:"No turns in the last 7 days"};
+  else if (first > addDays(last, -13)) trend = {label:"New", cls:"up", tip:`First turns on ${first}: not yet two weeks to compare`};
+  else if (!prev.turns) trend = {label:"Back", cls:"up", tip:"Played again after a week with no turns"};
+  else { const r = cur.turns / prev.turns;
+    trend = r >= 1.25 ? {label:"Rising", cls:"up"} : r <= 0.8 ? {label:"Falling", cls:"down"} : {label:"Steady", cls:"flat"};
+    trend.change = Math.round(100 * (r - 1)); }
+  // IW gives players and games only as running totals, so the new ones come from an earlier export of the same world:
+  // the newest one at least a week back, else the oldest loaded.
+  let since = null;
+  const older = (w.history || []).filter(h => h.date && h.date < end);
+  if (older.length){
+    const base = older.filter(h => h.date <= addDays(end, -7)).pop() || older[0];
+    const dif = k => { const a = (w.data.figures[k] || {}).n, b = (base.data.figures[k] || {}).n; return a != null && b != null ? a - b : null; };
+    since = {date:base.date, days:daysBetween(base.date, end), players:dif("Unique players"), games:dif("Games"), turns:dif("Turns played")};
+  }
+  return {end, last, first, cur, prev, month, trend, since, today:(w.data.days[end] || {}).Turns || 0};
+}
+
 function render(){
   const chips = $("chips");
-  chips.innerHTML = worlds.map((w, i) => `<label class="chip"><input type="checkbox" data-i="${i}" ${w.on ? "checked" : ""}><i class="sw" style="background:${col(w)}"></i>${esc(w.name)}${w.date ? ` <span style="color:var(--muted)">${w.date}</span>` : ""}<button class="x" data-rm="${i}" title="Remove" type="button">×</button></label>`).join("");
+  chips.innerHTML = worlds.map((w, i) => `<label class="chip"><input type="checkbox" data-i="${i}" ${w.on ? "checked" : ""}><i class="sw" style="background:${col(w)}"></i>${esc(w.name)}${w.date ? ` <span style="color:var(--muted)">${w.date}${(w.history || []).length > 1 ? ` · ${w.history.length} exports` : ""}</span>` : ""}<button class="x" data-rm="${i}" title="Remove" type="button">×</button></label>`).join("");
   const ex = worlds.length > 0 && worlds.every(w => w.example);
   $("clear").classList.toggle("hidden", !worlds.length || ex);
   $("exampleNote").classList.toggle("hidden", !ex);
@@ -512,6 +571,41 @@ function render(){
     `<thead><tr><th></th>${cols.map(c => `<th class="n${c.agg ? " agg" : ""}">${c.head}</th>`).join("")}</tr></thead><tbody>` +
     rowsC.map(r => `<tr><td>${r[0]}</td>${(many ? r.slice(1) : r.slice(2)).map((c, i) => `<td class="n${many && !i ? " agg" : ""}">${c}</td>`).join("")}</tr>`).join("") + `</tbody>`;
 
+  /* hot and trending */
+  const rec = new Map(ws.map(w => [w, recent(w)]));
+  const withRec = ws.filter(w => rec.get(w));
+  const ends = [...new Set(withRec.map(w => rec.get(w).end))].sort();
+  const sd = d => d.slice(5);
+  if (withRec.length){
+    const r0 = rec.get(withRec[0]);
+    $("hotNote").innerHTML = (ends.length === 1
+      ? `Last 7 days: ${sd(addDays(r0.last, -6))} to ${sd(r0.last)}, compared with the 7 days before. The export day (${sd(r0.end)}) is left out because it was only partly played.`
+      : `Last 7 days up to the day before each world's export, compared with the 7 days before.`) +
+      ` <b>Hot</b> is the most played world; Rising is 25% more turns than the week before, Falling 20% fewer. IW counts players per day only, so a week's players can't be added up: the table shows an average day and the busiest. New players and games need an earlier export of the same world.`;
+    $("hotFlag").innerHTML = ends.length > 1 ? `<p class="flag">The exports end on different days (${ends.join(", ")}), so each world is measured to its own export. Load exports from the same day for a fair ranking.</p>` : "";
+    const rows = withRec.slice().sort((a, b) => rec.get(b).cur.turns - rec.get(a).cur.turns);
+    const top = rows.length > 1 && rec.get(rows[0]).cur.turns ? rows[0] : null;
+    const mut = t => ` <span style="color:var(--muted)">${t}</span>`;
+    $("hotTable").innerHTML = `<thead><tr><th>World</th><th class="n">Turns, last 7 days</th><th class="n">7 days before</th><th>Trend</th><th class="n">Players a day</th><th class="n">Turns, last 28 days</th><th class="n">New players</th><th class="n">New games</th></tr></thead><tbody>` +
+      rows.map(w => { const r = rec.get(w), t = r.trend;
+        const ppd = r.cur.playersKnown ? `<span data-tip="${esc(`Players on an average day (days with no play count as 0) and on the busiest day.\n${fmt(r.cur.playerDays)} player-days in the 7 days`)}">${fmt(Math.round(10 * r.cur.playerDays / 7) / 10)}${mut(" · busiest " + fmt(r.cur.peak))}</span>` : "–";
+        const sn = r.since, newCell = k => !sn ? `<span style="color:var(--muted)" data-tip="Load an earlier export of this world to see the change">–</span>`
+          : sn[k] == null ? "" : `<span data-tip="${esc(`Change in IW's total since the ${sn.date} export (${sn.days} days)`)}">+${fmt(sn[k])}${mut(" in " + sn.days + " days")}</span>`;
+        return `<tr><td><i class="sw" style="background:${col(w)};margin-right:6px"></i>${esc(w.name)}${w === top ? `<span class="badge hot">Hot</span>` : ""}</td>` +
+          `<td class="n"><b data-tip="${esc(`${addDays(r.last, -6)} to ${r.last}` + (r.today ? `\n${fmt(r.today)} more on ${r.end} so far` : ""))}">${fmt(r.cur.turns)}</b></td>` +
+          `<td class="n">${fmt(r.prev.turns)}</td>` +
+          `<td><span class="badge ${t.cls}" style="margin-left:0"${t.tip ? ` data-tip="${esc(t.tip)}"` : ""}>${t.label}</span>${t.change != null ? mut((t.change > 0 ? "+" : "") + t.change + "%") : ""}</td>` +
+          `<td class="n">${ppd}</td><td class="n">${fmt(r.month.turns)}</td><td class="n">${newCell("players")}</td><td class="n">${newCell("games")}</td></tr>`; }).join("") + `</tbody>`;
+    // rolling 7-day turns, drawn up to each world's last full day
+    const startD = withRec.map(w => rec.get(w).first).sort()[0], endD = withRec.map(w => rec.get(w).last).sort().pop();
+    const xs = []; for (let d = startD; d <= endD; d = addDays(d, 1)) xs.push(d);
+    const roll = w => { const r = rec.get(w); return xs.map(d => d < addDays(r.first, 6) || d > r.last ? null : sumDays(w.data, addDays(d, -6), d).turns); };
+    const vals = new Map(withRec.map(w => [w, roll(w)]));
+    legend($("rollLegend"), withRec);
+    lineChart($("roll"), xs, withRec.map(w => ({name:w.name, colour:col(w), values:vals.get(w)})), {label:"Turns in the 7 days to each date", xfmt: d => d.slice(5),
+      tip: i => xs[i] + "\n" + withRec.map(w => [w, vals.get(w)[i]]).filter(([, v]) => v != null).sort((a, b) => b[1] - a[1]).map(([w, v]) => `${w.name}: ${fmt(v)} turns in 7 days`).join("\n")});
+  }
+
   /* days */
   const dates = [...new Set(ws.flatMap(w => Object.keys(w.data.days)))].sort();
   if (dates.length){
@@ -564,6 +658,19 @@ function worldHTML(w){
     (w.date ? `<span class="tag">exported ${w.date}</span>` : "") + (last ? `<span class="tag">last played ${last}</span>` : "") + `</div>`;
   h += `<p class="note">${fmt(fig(w, "Turns played"))} turns · ${fmt(fig(w, "Games"))} games · ${fmt(fig(w, "Unique players"))} players · ${fmt(fig(w, "Credits per turn"))} credits per turn</p></summary>`;
 
+  if ((w.history || []).length > 1){
+    const H = w.history, n = (x, k) => (x.data.figures[k] || {}).n;
+    const dif = (a, b, k) => n(a, k) != null && n(b, k) != null ? n(b, k) - n(a, k) : null;
+    const plus = v => v == null ? "" : (v >= 0 ? "+" : "") + fmt(v);
+    const srcs = x => Object.fromEntries(Object.entries(x.data.found).filter(([, e]) => e.Players && e.Players.n != null).map(([k, e]) => [k, e.Players.n]));
+    h += `<h3>Exports loaded</h3><p class="note">IW gives players, games and sources only as running totals, so the change between two exports is what happened in between: new players are people who had not played this world before.</p><div class="scroll">` +
+      table(["Export", "Players", "Games", "Turns", "Days since the one before", "New players", "New games", "Turns", "New players by source"],
+        H.map((x, i) => { const p = H[i - 1];
+          const by = p ? Object.entries(srcs(x)).map(([k, v]) => [k, v - (srcs(p)[k] ?? 0)]).filter(([, v]) => v).map(([k, v]) => `${esc(k)} ${plus(v)}`).join(", ") : "";
+          return [x.date || "undated", fmt(n(x, "Unique players")), fmt(n(x, "Games")), fmt(n(x, "Turns played")),
+            p && p.date && x.date ? daysBetween(p.date, x.date) : "", p ? plus(dif(p, x, "Unique players")) : "", p ? plus(dif(p, x, "Games")) : "", p ? plus(dif(p, x, "Turns played")) : "", by]; }),
+        [1, 2, 3, 4, 5, 6, 7]) + `</div>`;
+  }
   h += `<h3>Stats markers</h3>` + markersHTML(w);
 
   h += `<div class="cols">`;
@@ -635,14 +742,19 @@ async function addFiles(files){
       const data = readStats(await file.text());
       const {name, date} = nameFromFile(file.name);
       const key = name.toLowerCase();
-      const old = worlds.find(w => w.key === key);
+      const old = worlds.find(w => w.key === key), entry = {date, file:file.name, data};
       if (old){
-        if (date && old.date && date < old.date){ errs.push(`${file.name}: older than the ${old.date} export already loaded, skipped`); continue; }
-        Object.assign(old, {date, file:file.name, data, on:true});
+        // keep every export of a world, one per date; the newest is the one shown
+        const hist = old.history || (old.history = [{date:old.date, file:old.file, data:old.data}]);
+        const i = hist.findIndex(x => x.date === date);
+        if (i >= 0) hist[i] = entry; else hist.push(entry);
+        hist.sort((a, b) => (a.date || "") < (b.date || "") ? -1 : (a.date || "") > (b.date || "") ? 1 : 0);
+        const top = hist[hist.length - 1];
+        Object.assign(old, {date:top.date, file:top.file, data:top.data, on:true});
       } else {
         const used = new Set(worlds.map(w => w.colour));
         let c = 0; while (used.has(c)) c++;
-        worlds.push({key, name, date, file:file.name, data, on:true, colour:c});
+        worlds.push({key, name, date, file:file.name, data, on:true, colour:c, history:[entry]});
       }
     } catch (e){ errs.push(`${file.name}: ${e.message}`); }
   }
