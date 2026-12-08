@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "9ceee1e13c89f22b480c4b187f9a369ae2eb40518a2c1739177cac076962d16c"
+    "sha256": "6ea8196d68aaff22ead615436596887adf59f1e4bdbd27b3e2339df3ef2a2322"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -52,7 +52,7 @@
     "sourceFiles": [
       "reference/Recipes.md"
     ],
-    "sha256": "627847892b0c42ce2599c70e542533dc4ffdc42269664588682c54304ac5faee"
+    "sha256": "0e277832018a957062692f9902e5b8bd6f3ecd342fdb3de99b8dad2b8dbd05bf"
   },
   "IW-Reference-4.txt": {
     "sourceFiles": [
