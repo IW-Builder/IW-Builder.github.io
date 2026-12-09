@@ -51,34 +51,34 @@ li::marker{color:var(--accent);font-weight:700}
 <main>
   <header style="display:grid;gap:10px">
     <h1>Dre's Toolkit Script</h1>
-    <p class="lede">One userscript for Infinite Worlds: reading tweaks, a recorder for each turn's offered options, and the <a href="../debug/" style="color:var(--accent)">debug</a> and <a href="../cost/" style="color:var(--accent)">cost</a> exporters, all on a small <strong>IW</strong> button. Works on infiniteworlds.app and IW's opt-in beta interface.</p>
+    <p class="lede">Infinite Worlds userscript: reading tweaks, a recorder for each turn's offered player actions, and <a href="../debug/" style="color:var(--accent)">debug</a> and <a href="../cost/" style="color:var(--accent)">cost</a> exporters, all on a small <strong>IW</strong> button. Works on infiniteworlds.app and the opt-in beta interface.</p>
   </header>
 
   <section class="install" aria-labelledby="install-h">
     <h2 id="install-h">Install</h2>
     <p>Install a userscript manager first: <a href="https://www.tampermonkey.net/" style="color:var(--accent)">Tampermonkey</a> (Chrome, Edge, Firefox, Safari) or Violentmonkey. Then:</p>
     <a class="bm" href="IW-Builder-Toolkit.user.js"><span class="coin" aria-hidden="true"></span>Install IW-Builder Toolkit</a>
-    <p class="hint">The manager shows the script and asks to install it, and checks for new versions by itself. If you used "Infinite Worlds tweaks" (HiEv) or "Thug's IW Display Tweaks", switch those off: this script does what they did.</p>
+    <p class="hint">The manager shows the script and asks to install it, and checks for new versions by itself. If you used "Infinite Worlds tweaks" (HiEv) or "Thug's IW Display Tweaks", switch it off, this does what they did.</p>
   </section>
 
   <section aria-labelledby="use-h" style="display:grid;gap:12px">
     <h2 id="use-h">What it does</h2>
-    <p>Click <strong>IW</strong> at the bottom left of any IW page for the panel. Each feature has a switch there; the choices are kept in this browser.</p>
+    <p>Click <strong>IW</strong> at the bottom left of any IW page for the panel. Each feature has a switch, saved in this browser.</p>
     <div class="files">
       <strong>Reading layout</strong><span>The turn's picture and video fit the screen; wider page, dialogs and Illustration details.</span>
       <strong>Picture follows the text</strong><span>The picture moves down beside the text as you scroll, without pushing the page footer.</span>
-      <strong>Keyboard shortcuts</strong><span><code>1</code>-<code>3</code> pick an option, <code>4</code> the action box, <code>5</code> the AI box, <code>a</code>/<code>s</code> previous/next image, <code>e</code> image instructions, <code>g</code> generate images, arrows page Community Worlds, <code>Esc</code> closes a one-button dialog or leaves a text box. Not while you type.</span>
+      <strong>Keyboard shortcuts</strong><span><code>1</code>-<code>3</code> pick an option, <code>4</code> the action box, <code>5</code> the AI box, <code>a</code>/<code>s</code> previous/next image, <code>e</code> image instructions, <code>g</code> generate images, arrows page Community Worlds, <code>Esc</code> closes a one-button dialog or leaves a text box. Disabled while you type.</span>
       <strong>Always show secret info</strong><span>Presses Reveal secret information on every turn (Storyteller mode).</span>
-      <strong>Close the Discord popup</strong><span>Closes IW's invitation to its Discord server.</span>
+      <strong>Close the Discord popup</strong><span>Auto close Discord nag notifaction.</span>
       <strong>Record offered options</strong><span>The three player actions suggested each turn are lost the next turn. This keeps a running log of all three each turn. <strong>Options (n)</strong> downloads them as JSON; <strong>Clear</strong> empties the log.</span>
-      <strong>Debug export</strong><span>Every turn's debug data for the open game, as TXT and JSON: the same export as the <a href="../debug/" style="color:var(--accent)">bookmarklet</a>, but it starts at once.</span>
-      <strong>Cost export</strong><span>Your credit history with each turn's cost breakdown, as CSV and JSON. Open Credit activity first: the same as the <a href="../cost/" style="color:var(--accent)">bookmarklet</a>.</span>
+      <strong>Debug export</strong><span>Every turn's debug data for the open game, as TXT and JSON. Also available as standalone <a href="../debug/" style="color:var(--accent)">bookmarklet</a> (optional).</span>
+      <strong>Cost export</strong><span>Your credit history with each turn's cost breakdown, as CSV and JSON. Open Credit activity first. Also available as standalone <a href="../cost/" style="color:var(--accent)">bookmarklet</a>.</span>
     </div>
   </section>
 
   <section class="note" aria-label="Notes">
-    <p>Read only apart from what you switch on: the reading tweaks press only IW's own buttons (Reveal secret information, the Discord popup's close, the keys you press), the recorder reads the page, and the exporters send IW the same requests its own buttons do. The options log is per site: the standard and beta interfaces keep separate logs.</p>
-    <p>Credits: the reading layout, picture positioning, keyboard shortcuts and Discord closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License); always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug. MIT License. Source: <a href="https://github.com/IW-Builder/IW-Builder.github.io/tree/main/script" style="color:var(--accent)">script/</a>.</p>
+    <p>Read only, apart from what you switch on: the reading tweaks press only IW's own buttons (Reveal secret information, the Discord popup's close, the keys you press), the recorder reads the page, and the exporters send IW the same requests its own buttons do. Options recorder is per site: standard and beta interfaces keep separate logs.</p>
+    <p>Credits: reading layout, picture positioning, keyboard shortcuts and Discord closer adapted from "Infinite Worlds tweaks" by HiEv (MIT License); auto show secret info and wider page and dialogs reimplemented from "Thug's IW Display Tweaks" by Thug. MIT License. Source: <a href="https://github.com/IW-Builder/IW-Builder.github.io/tree/main/script" style="color:var(--accent)">script/</a>.</p>
   </section>
 </main>
 </body>
