@@ -51,7 +51,7 @@ li::marker{color:var(--accent);font-weight:700}
 <main>
   <header style="display:grid;gap:10px">
     <h1>Dre's Toolkit Script</h1>
-    <p class="lede">Reading tweaks, recorder for offered player actions, <a href="../debug/" style="color:var(--accent)">debug</a> and <a href="../cost/" style="color:var(--accent)">cost</a> exporters, all on a small button. Works on infiniteworlds.app and beta interface.</p>
+    <p class="lede">Reading tweaks, record offered player actions, <a href="../debug/" style="color:var(--accent)">debug</a> and <a href="../cost/" style="color:var(--accent)">cost</a> exporters, all on a small button. Works on infiniteworlds.app and beta interface.</p>
   </header>
 
   <section class="install" aria-labelledby="install-h">
@@ -67,18 +67,19 @@ li::marker{color:var(--accent);font-weight:700}
     <div class="files">
       <strong>Reading layout</strong><span>Picture and video fit the screen; wider page, dialogs, Illustration details.</span>
       <strong>Picture follows the text</strong><span>The picture moves down as you scroll without pushing the page footer.</span>
-      <strong>Keyboard shortcuts</strong><span><code>1</code>-<code>3</code> action, <code>4</code> action box, <code>5</code> storyteller box, <code>a</code>/<code>s</code> previous/next image, <code>e</code> image instructions, <code>g</code> generate images, <code>arrows</code> page Community Worlds, <code>Esc</code> close dialog or leave text box. Disabled while typing.</span>
+      <strong>Keyboard shortcuts</strong><span><code>1</code>-<code>3</code> action, <code>4</code> action box, <code>5</code> storyteller box, <code>a</code>/<code>s</code> previous/next image, <code>e</code> image instructions, <code>g</code> generate image, <code>Esc</code> close dialog or text box. Disabled in text box.</span>
       <strong>Always show secret info</strong><span>Auto reveal secret information every turn (Storyteller mode).</span>
       <strong>Close the Discord popup</strong><span>Auto close Discord nag notifaction.</span>
-      <strong>Record offered options</strong><span>The three player actions suggested each turn aren't saved. This keeps a running log of all three each turn. <strong>Options (n)</strong> downloads them as JSON; <strong>Clear</strong> empties the log.</span>
-      <strong>Debug export</strong><span>Every turn's debug data for the open game, as TXT and JSON. <a href="../debug/" style="color:var(--accent)">Standalone bookmarklet</a> (optional).</span>
-      <strong>Cost export</strong><span>Your credit history with each turn's cost breakdown, as CSV and JSON. Open Credit activity first. <a href="../cost/" style="color:var(--accent)">Standalone bookmarklet</a>.</span>
+      <strong>Record offered options</strong><span>The three actions suggested each turn aren't saved, this keeps a running log. <strong>Options (n)</strong> downloads them as JSON, <strong>Clear</strong> empties the log.</span>
+      <strong>Debug export</strong><span>Every turn's debug data as TXT and JSON. <a href="../debug/" style="color:var(--accent)">Standalone bookmarklet</a>.</span>
+      <strong>Cost export</strong><span>Credit history with cost breakdown as CSV and JSON. Open Credit activity first. <a href="../cost/" style="color:var(--accent)">Standalone</a>.</span>
     </div>
   </section>
 
   <section class="note" aria-label="Notes">
-    <p>Read only, except: reading tweaks press only IW's own buttons (Reveal secret information, the Discord popup's close, the keys you press), the recorder reads the page, and the exporters send IW the same requests its own buttons do. Options recorder is per site: standard and beta interfaces keep separate logs.</p>
+    <p>Read only, except: reading tweaks press IW's buttons (Reveal secret information, close Discord popup, keys you press), recorder reads the page, and exporters send IW the same requests its buttons do. Options recorder is per site; standard and beta interfaces keep separate logs.</p>
     <p>Credits: reading layout, picture positioning, keyboard shortcuts and Discord closer adapted from "Infinite Worlds tweaks" by HiEv (MIT License); auto show secret info and wider page and dialogs reimplemented from "Thug's IW Display Tweaks" by Thug. MIT License. Source: <a href="https://github.com/IW-Builder/IW-Builder.github.io/tree/main/script" style="color:var(--accent)">script/</a>.</p>
+    <p>Discord: <strong>OnlyMurdersSometimes</strong>, IW: <strong>UhhWheresDre</strong></p>
   </section>
 </main>
 </body>
