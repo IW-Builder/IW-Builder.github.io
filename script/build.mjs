@@ -10,7 +10,7 @@ const SOURCES = ['script/src/toolkit.js', 'script/build.mjs', 'debug/IW-Debug-Ex
 const OUT = 'script/IW-Builder-Toolkit.user.js';
 const URL = 'https://iw-builder.github.io/' + OUT;
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 let updated = '';
 try { updated = execFileSync('git', ['log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d %H:%M', '--', ...SOURCES], {encoding: 'utf8', env: {...process.env, TZ: 'UTC'}}).trim(); } catch { /* not a git checkout */ }

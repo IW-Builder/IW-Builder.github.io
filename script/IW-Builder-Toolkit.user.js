@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.2.0
+// @version      1.2.1
 // @description  Infinite Worlds reading tweaks (picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
 // @author       UhhWeForgotDre
 // @license      MIT
@@ -14,7 +14,7 @@
 // @updateURL    https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // @downloadURL  https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // ==/UserScript==
-// Updated: 2026-12-10 01:21 UTC
+// Updated: 2026-12-10 01:55 UTC
 
 /* Built by script/build.mjs from script/src/toolkit.js, debug/IW-Debug-Exporter-bookmarklet.js and
  * cost/IW-Cost-Exporter-bookmarklet.js (https://iw-builder.github.io/script/). Edit those, not this file.
@@ -44,7 +44,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.2.0';
+const IW_TOOLKIT_VERSION = '1.2.1';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
@@ -603,14 +603,14 @@ const IW_EXPORTERS = {
 
   // ---------- Settings ----------
   const FEATURES = {
-    layout: {label: 'Reading layout', help: 'Pictures and videos fit the screen; wider page and dialogs; wider Illustration details', on: true},
-    follow: {label: 'Picture follows the text', help: 'The turn\'s picture or video moves down beside the text as you scroll', on: true},
-    keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', on: true},
-    secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', on: true},
-    discord: {label: 'Close the Discord popup', help: 'Closes IW\'s invitation to its Discord server', on: true},
-    editor: {label: 'Wider editor fields', help: 'In the world editor, Name boxes fill their row, and the Description and Updating Instructions boxes of a Modify tracked item details effect can be dragged wider', on: true},
-    reorder: {label: 'Drag to reorder', help: 'In the world editor, drag the ⠿ grip at the top left of a block, character, tracked item, trigger, effect or condition to a new place; the toolkit then presses its up or down arrow for you, as many times as needed', on: true},
-    options: {label: 'Record offered options', help: 'Keeps the options each turn offered, which no export keeps; download them from this panel', on: true},
+    layout: {label: 'Reading layout', help: 'Pictures and videos fit the screen; wider page and dialogs; wider Illustration details', group: 'Story Mode', on: true},
+    follow: {label: 'Picture follows the text', help: 'The turn\'s picture or video moves down beside the text as you scroll', group: 'Story Mode', on: true},
+    keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', group: 'Story Mode', on: true},
+    secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', group: 'Story Mode', on: true},
+    discord: {label: 'Close the Discord popup', help: 'Closes IW\'s invitation to its Discord server', group: 'Story Mode', on: true},
+    options: {label: 'Record offered options', help: 'Keeps the options each turn offered, which no export keeps; download them from this panel', group: 'Story Mode', on: true},
+    editor: {label: 'Wider editor fields', help: 'In the world editor, Name boxes fill their row, and the Description and Updating Instructions boxes of a Modify tracked item details effect can be dragged wider', group: 'Editor Mode', on: true},
+    reorder: {label: 'Drag to reorder', help: 'In the world editor, drag the ⠿ grip at the top left of a block, character, tracked item, trigger, effect or condition to a new place; the toolkit then presses its up or down arrow for you, as many times as needed', group: 'Editor Mode', on: true},
   };
   const KEY = 'iw-builder-toolkit';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
@@ -649,6 +649,7 @@ const IW_EXPORTERS = {
       .iwtk-grip { position: absolute; left: 4px; top: 12px; z-index: 5; width: 20px; height: 28px; display: flex; align-items: center; justify-content: center;
         color: #938F99; cursor: grab; font-size: 18px; line-height: 1; border-radius: 4px; user-select: none; touch-action: none; }
       html.iwtk-grabbing, html.iwtk-grabbing * { cursor: grabbing !important; user-select: none !important; }
+      .iwtk-grip.iwtk-grip-tall { top: 6px; width: 24px; height: 96px; align-items: flex-start; padding-top: 25px; box-sizing: border-box; }
       .iwtk-grip:hover { color: #d0bcff; background: rgba(208, 188, 255, .12); }
       .iwtk-dragging { opacity: .45; }
       .iwtk-drop-before { box-shadow: 0 -3px 0 #d0bcff; }
@@ -798,6 +799,9 @@ const IW_EXPORTERS = {
       item.classList.add('iwtk-dragitem');
       const grip = document.createElement('span');
       grip.className = 'iwtk-grip'; grip.textContent = '⠿'; grip.title = 'Drag to move';
+      // An entry with a Name: header (block, character, tracked item, trigger) gets a strip down its left edge as far as
+      // the hint under the name, with the dots level with "Name:"; conditions and effects keep a small grip in the corner.
+      if ($$('button', item).some(b => b.textContent.trim() === 'Name:')) grip.classList.add('iwtk-grip-tall');
       item.prepend(grip);
     }
   }
@@ -943,19 +947,29 @@ const IW_EXPORTERS = {
     if (panel.style.display === 'none') return;
     panel.replaceChildren();
     const h = document.createElement('div'); h.textContent = 'IW-Builder Toolkit'; h.style.cssText = 'font-weight:600;margin-bottom:6px'; panel.append(h);
+    let group = '';
     for (const [name, f] of Object.entries(FEATURES)) {
+      if (f.group !== group) {
+        group = f.group;
+        const g = document.createElement('div'); g.textContent = group;
+        g.style.cssText = 'margin:8px 0 2px;font-size:12px;font-weight:600;color:#a99fe0';
+        panel.append(g);
+      }
       const row = document.createElement('label'); row.title = f.help; row.style.cssText = 'display:flex;gap:8px;align-items:center;margin:3px 0;cursor:pointer';
       const box = document.createElement('input'); box.type = 'checkbox'; box.checked = on(name); box.onchange = () => set(name, box.checked);
       row.append(box, document.createTextNode(f.label)); panel.append(row);
     }
-    const tools = document.createElement('div'); tools.style.marginTop = '6px';
-    tools.append(
+    const exports = document.createElement('div'); exports.style.marginTop = '6px';
+    exports.append(
       act('Debug export', 'Every turn\'s debug data for the open game (TXT and JSON). Not while a turn is generating.', () => { panel.style.display = 'none'; IW_EXPORTERS.debug(); }),
       act('Cost export', 'Your credit history with each turn\'s cost breakdown (CSV and JSON). Open Credit activity first.', () => { panel.style.display = 'none'; IW_EXPORTERS.cost(); }),
+    );
+    const log = document.createElement('div');
+    log.append(
       act('Options (' + count + ')', 'Download the recorded offered options (JSON)', downloadOptions),
       act('Clear', 'Empty the recorded offered options', () => { if (confirm('Delete the ' + count + ' recorded turns of offered options?')) options.clear(); }),
     );
-    panel.append(tools);
+    panel.append(exports, log);
   }
 
   // ---------- Start ----------
