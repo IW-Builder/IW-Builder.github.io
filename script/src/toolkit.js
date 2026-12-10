@@ -27,7 +27,7 @@
 
   // ---------- Settings ----------
   const FEATURES = {
-    layout: {label: 'Reading layout', help: 'Pictures and videos fit the screen; wider page and dialogs; wider Illustration details', group: 'Story Mode', on: true},
+    layout: {label: 'Reading layout', help: 'Pictures and videos fit the window below the top bar (drag the corner at the bottom right of a picture to make it smaller); wider page and dialogs; wider Illustration details', group: 'Story Mode', on: true},
     follow: {label: 'Picture follows the text', help: 'The turn\'s picture or video moves down beside the text as you scroll', group: 'Story Mode', on: true},
     keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', group: 'Story Mode', on: true},
     secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', group: 'Story Mode', on: true},
@@ -51,10 +51,13 @@
   const CSS = {
     layout: `
       .anvil-panel-section .has-components .anvil-spacing-above-small[style="min-height: 20px; text-align: center; overflow: clip; position: relative;"] > img {
-        transition: margin-top 0.2s ease-out; width: auto !important; max-height: calc(100vh - 47px) !important; }
+        transition: margin-top 0.2s ease-out; width: auto !important; max-height: var(--iwtk-pic-max) !important; }
+      .iwtk-pic-handle { position: absolute; z-index: 3; width: 22px; height: 22px; cursor: nwse-resize; touch-action: none; opacity: .35;
+        border-right: 3px solid #d0bcff; border-bottom: 3px solid #d0bcff; border-bottom-right-radius: 6px; transition: opacity .15s; }
+      .anvil-image:hover > .iwtk-pic-handle, .iwtk-pic-handle.iwtk-on { opacity: 1; }
       div.iw-video-player { transition: top 0.2s ease-out; width: 465px !important; height: 605px !important; }
       div.iw-video-player video { object-fit: contain !important; }
-      div.iw-video-player, div.iw-video-player video { max-height: calc(100vh - 80px) !important; }
+      div.iw-video-player, div.iw-video-player video { max-height: var(--iwtk-pic-max) !important; }
       .anvil-panel-section-container { max-width: 2000px !important; }
       .modal-lg, .modal-dialog:has(.anvil-role-saveload-dialog) { width: 90% !important; }
       @media (min-width: 768px) { .modal-sm { width: min(90vw, max(800px, 60%)); } }`,
@@ -83,6 +86,17 @@
         border: 1px solid #938F99; border-radius: 8px; padding: 8px 14px; font: 14px system-ui, sans-serif; }`,
   };
   const styles = {};
+  // Text size for the story (IW's is 16 px) and picture size (a share of the window height below IW's top bar).
+  const TEXT_SIZES = {Normal: 0, Large: 18, Larger: 20};
+  const textSize = () => TEXT_SIZES[saved.textSize] !== undefined ? saved.textSize : 'Normal';
+  const picScale = () => Math.min(1, Math.max(0.3, +saved.picScale || 1));
+  const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode */ } };
+  let lastMax = '';
+  function sizeVars() { // the picture's height limit: what is left of the window below the top bar, times the chosen size
+    const bar = document.querySelector('header.iw-top-bar'), h = bar ? bar.offsetHeight : 0;
+    const max = `calc((100vh - ${h + 12}px) * ${picScale()})`;
+    if (max !== lastMax) { lastMax = max; document.documentElement.style.setProperty('--iwtk-pic-max', max); }
+  }
   function applyStyles() {
     const root = document.head || document.documentElement;
     if (!root) return; // before the page exists (run at document-start): the DOMContentLoaded call adds them
@@ -90,6 +104,11 @@
       if (on(name) && !styles[name]) { styles[name] = document.createElement('style'); styles[name].textContent = css; root.appendChild(styles[name]); }
       if (!on(name) && styles[name]) { styles[name].remove(); delete styles[name]; }
     }
+    const px = TEXT_SIZES[textSize()];
+    if (!styles.text) { styles.text = document.createElement('style'); root.appendChild(styles.text); }
+    styles.text.textContent = px ? `.anvil-role-full-height-form .anvil-rich-text, .anvil-role-full-height-form .anvil-role-secondary-text,
+      .anvil-role-full-height-form .anvil-role-option-button { font-size: ${px}px !important; }` : '';
+    sizeVars();
   }
 
   // ---------- Keyboard shortcuts ----------
@@ -159,6 +178,35 @@
         }, 100);
       }
     }
+  }
+
+  // ---------- Picture size handle ----------
+  // A corner on the turn's picture: drag it up to make the picture smaller (down to 30% of the window height) or down to
+  // make it bigger again (up to the full height below the top bar). Double-click it for the full size. Kept per browser.
+  let handle = null, sizing = null;
+  function placeHandle() {
+    const img = $$('div.column-panel.col-padding-huge img').find(i => i.parentElement.classList.contains('anvil-image') && visible(i));
+    if (!on('layout') || !img) { if (handle) handle.remove(); return; }
+    if (!handle) {
+      handle = document.createElement('div'); handle.className = 'iwtk-pic-handle'; handle.title = 'Drag to resize the picture; double-click for full size';
+      handle.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        const cur = handle.parentElement.querySelector('img');
+        sizing = {y: e.clientY, h: cur.offsetHeight, scale: picScale()};
+        handle.setPointerCapture(e.pointerId); handle.classList.add('iwtk-on');
+      });
+      handle.addEventListener('pointermove', e => {
+        if (!sizing) return;
+        saved.picScale = Math.min(1, Math.max(0.3, sizing.scale * (sizing.h + e.clientY - sizing.y) / sizing.h)); sizeVars(); placeHandle();
+      });
+      const stop = () => { if (!sizing) return; sizing = null; handle.classList.remove('iwtk-on'); savePrefs(); refreshPanel(); };
+      handle.addEventListener('pointerup', stop); handle.addEventListener('pointercancel', stop);
+      handle.addEventListener('dblclick', () => { saved.picScale = 1; savePrefs(); sizeVars(); refreshPanel(); });
+    }
+    if (handle.parentElement !== img.parentElement) img.parentElement.appendChild(handle);
+    handle.style.left = (img.offsetLeft + img.offsetWidth - 24) + 'px';
+    handle.style.top = (img.offsetTop + img.offsetHeight - 24) + 'px';
   }
 
   // ---------- Always show secret info, close the Discord popup ----------
@@ -372,8 +420,18 @@
     panel.replaceChildren();
     const h = document.createElement('div'); h.textContent = 'IW-Builder Toolkit'; h.style.cssText = 'font-weight:600;margin-bottom:6px'; panel.append(h);
     let group = '';
+    const sizeRows = () => {
+      const row = (label, kids) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:6px;align-items:center;margin:5px 0 3px;flex-wrap:wrap'; const l = document.createElement('span'); l.textContent = label; l.style.minWidth = '74px'; r.append(l, ...kids); return r; };
+      const pick = (name, current, fn) => { const b = act(name, '', fn); b.style.margin = '0'; b.style.padding = '2px 8px'; if (name === current) { b.style.background = '#6b5fb5'; b.style.borderColor = '#d0bcff'; } return b; };
+      panel.append(row('Text size', Object.keys(TEXT_SIZES).map(n => pick(n, textSize(), () => { saved.textSize = n; savePrefs(); apply(); }))));
+      const pct = Math.round(picScale() * 100), note = document.createElement('span');
+      note.textContent = pct === 100 ? 'fits the window' : pct + '% of the window'; note.style.color = '#bbb';
+      const kids = [note]; if (pct !== 100) kids.push(pick('Full size', '', () => { saved.picScale = 1; savePrefs(); apply(); }));
+      const r = row('Picture', kids); r.title = 'Drag the corner at the bottom right of the turn\'s picture to resize it (needs Reading layout)'; panel.append(r);
+    };
     for (const [name, f] of Object.entries(FEATURES)) {
       if (f.group !== group) {
+        if (group === 'Story Mode') sizeRows();
         group = f.group;
         const g = document.createElement('div'); g.textContent = group;
         g.style.cssText = 'margin:8px 0 2px;font-size:12px;font-weight:600;color:#a99fe0';
@@ -413,7 +471,10 @@
       if (queued) return; queued = true;
       requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); if (on('editor')) markEditor(); if (on('reorder')) markDrag(); });
     }).observe(document.body, {childList: true, subtree: true});
-    setInterval(() => { if (on('follow')) try { follow(); } catch { /* the page is between views */ } }, 200);
+    setInterval(() => {
+      if (on('follow')) try { follow(); } catch { /* the page is between views */ }
+      try { sizeVars(); placeHandle(); } catch { /* the page is between views */ }
+    }, 200);
     setInterval(() => { if (on('options')) recordOptions(); }, 1500);
   });
 
