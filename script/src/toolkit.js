@@ -198,7 +198,7 @@
       });
       handle.addEventListener('pointermove', e => {
         if (!sizing) return;
-        saved.picScale = Math.min(1, Math.max(0.3, sizing.scale * (sizing.h + e.clientY - sizing.y) / sizing.h)); sizeVars(); placeHandle();
+        saved.picScale = Math.round(100 * Math.min(1, Math.max(0.3, sizing.scale * (sizing.h + e.clientY - sizing.y) / sizing.h))) / 100; sizeVars(); placeHandle();
       });
       const stop = () => { if (!sizing) return; sizing = null; handle.classList.remove('iwtk-on'); savePrefs(); refreshPanel(); };
       handle.addEventListener('pointerup', stop); handle.addEventListener('pointercancel', stop);
