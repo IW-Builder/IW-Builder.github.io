@@ -32,6 +32,7 @@
     keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', on: true},
     secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', on: true},
     discord: {label: 'Close the Discord popup', help: 'Closes IW\'s invitation to its Discord server', on: true},
+    editor: {label: 'Wider editor fields', help: 'In the world editor, Name boxes fill their row, and the Description and Updating Instructions boxes of a Modify tracked item details effect can be dragged wider', on: true},
     options: {label: 'Record offered options', help: 'Keeps the options each turn offered, which no export keeps; download them from this panel', on: true},
   };
   const KEY = 'iw-builder-toolkit';
@@ -56,6 +57,16 @@
       .anvil-panel-section-container { max-width: 2000px !important; }
       .modal-lg, .modal-dialog:has(.anvil-role-saveload-dialog) { width: 90% !important; }
       @media (min-width: 768px) { .modal-sm { width: min(90vw, max(800px, 60%)); } }`,
+    // The classes are added by markEditor(): CSS alone can't tell a Name box or these two effect fields apart.
+    editor: `
+      .anvil-panel-col.iwtk-name-col { flex: 1 1 0 !important; }
+      .anvil-panel-col.iwtk-side-col { flex: 0 0 auto !important; }
+      .flow-panel-item.iwtk-name { flex: 1 1 250px !important; width: auto !important; }
+      .flow-panel-item.iwtk-name > input { width: 100% !important; }
+      .flow-panel-item.iwtk-name-hint { flex-basis: 100% !important; }
+      .flow-panel-item.iwtk-wide { width: auto !important; flex: 0 1 auto !important; max-width: 100%; }
+      .iwtk-wide .ps-etb-row-wrap { min-width: 0; }
+      .iwtk-wide .ps-etb-row.ps-etb-resizable { resize: both; width: 400px; min-width: 160px; max-width: 100%; }`,
   };
   const styles = {};
   function applyStyles() {
@@ -142,6 +153,32 @@
   }
   function closeDiscord() {
     if (document.querySelector('.modal-content a[href="https://discord.gg/eJKbKwdArY"]')) $$('.modal-content .btn-success').forEach(b => b.click());
+  }
+
+  // ---------- Wider editor fields ----------
+  // Name boxes (blocks, characters, tracked items, triggers) sit in a fixed 250 px slot beside a half-width column of
+  // buttons. Each is marked once: the box fills its row, the button column shrinks to its buttons, and the hint under
+  // it keeps its own line. The Description and Updating Instructions boxes of a Modify tracked item details effect
+  // get a width you can drag (IW lets them grow only in height).
+  const WIDE = new Set(['Change Item Description', 'Change Updating Instructions']);
+  const labelBefore = item => { // the text of the nearest earlier item in the row that has some (spacers have none)
+    for (let s = item.previousElementSibling; s; s = s.previousElementSibling) { const t = s.textContent.trim(); if (t) return t; }
+    return '';
+  };
+  function markEditor() {
+    for (const input of $$('.flow-panel-item:not(.iwtk-seen) > input.anvil-text-box')) {
+      const item = input.parentElement; item.classList.add('iwtk-seen');
+      if (labelBefore(item) !== 'Name:') continue;
+      item.classList.add('iwtk-name');
+      for (let s = item.nextElementSibling; s; s = s.nextElementSibling) if (s.textContent.trim()) s.classList.add('iwtk-name-hint');
+      let col = item.parentElement;
+      while (col && !(col.classList.contains('anvil-panel-col') && col.parentElement && col.parentElement.children.length > 1)) col = col.parentElement;
+      if (col) { col.classList.add('iwtk-name-col'); for (const s of col.parentElement.children) if (s !== col) s.classList.add('iwtk-side-col'); }
+    }
+    for (const item of $$('.flow-panel-item:not(.iwtk-seen):has(> .anvil-container .ps-etb-outer)')) {
+      item.classList.add('iwtk-seen');
+      if (WIDE.has(labelBefore(item))) item.classList.add('iwtk-wide');
+    }
   }
 
   // ---------- Record offered options ----------
@@ -232,7 +269,7 @@
     let queued = false;
     new MutationObserver(() => {
       if (queued) return; queued = true;
-      requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); });
+      requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); if (on('editor')) markEditor(); });
     }).observe(document.body, {childList: true, subtree: true});
     setInterval(() => { if (on('follow')) try { follow(); } catch { /* the page is between views */ } }, 200);
     setInterval(() => { if (on('options')) recordOptions(); }, 1500);

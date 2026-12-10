@@ -9,6 +9,7 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 | Keyboard shortcuts | `1`-`3` options, `4` action box, `5` AI box, `a`/`s` previous/next image, `e` image instructions, `g` generate images, arrows page Community Worlds, `Esc` closes a one-button dialog or leaves a text box; ignored while typing or with Ctrl, Alt or Cmd |
 | Always show secret info | Presses Reveal secret information (Storyteller mode) whenever it appears |
 | Close the Discord popup | Presses the close button of IW's Discord invitation |
+| Wider editor fields | World editor: every Name box (blocks, characters, tracked items, triggers) fills its row, with the button column beside it shrunk to its buttons and the hint below on its own line; the Description and Updating Instructions boxes of a Modify tracked item details effect can be dragged wider as well as taller (400 px to start, up to the row's width). Boxes are recognised by their label and marked with `iwtk-*` classes as the page changes |
 | Record offered options | Every 1.5 s, once a turn waits for your action, stores `{key, world, character, turn, options, seenAt}` in IndexedDB `iw-options-log` (store `turns`, key `world|character|turn`). Read only. The panel's **Options (n)** downloads them as JSON |
 | Debug export | Runs [debug/](../debug/)'s exporter |
 | Cost export | Runs [cost/](../cost/)'s exporter (Credit activity must be open) |
