@@ -4,7 +4,8 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 
 | Feature | What it does |
 | --- | --- |
-| Reading layout | The turn's picture and video fit the screen; wider page (2000 px), dialogs (90%) and Illustration details |
+| Reading layout | The turn's picture and video fit the window below IW's top bar (measured, so the bottom is never cut off); drag the corner at the bottom right of the picture up to make it smaller (down to 30% of the window, kept in this browser; double-click the corner or press **Full size** in the panel for full size); wider page (2000 px), dialogs (90%) and Illustration details |
+| Text size | Panel row under Story Mode: **Normal** (IW's 16 px), **Large** (18 px) or **Larger** (20 px) for the story text, the action you took and the option buttons; kept in this browser |
 | Picture follows the text | Moves the picture (and video) down beside the text as you scroll, held back where it would push the footer down |
 | Keyboard shortcuts | `1`-`3` options, `4` action box, `5` AI box, `a`/`s` previous/next image, `e` image instructions, `g` generate images, arrows page Community Worlds, `Esc` closes a one-button dialog or leaves a text box; ignored while typing or with Ctrl, Alt or Cmd |
 | Always show secret info | Presses Reveal secret information (Storyteller mode) whenever it appears |
@@ -28,7 +29,7 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 
 - Runs at `document-start` in the page itself (`@grant none`), because the debug exporter needs IW's own WebSocket: the script notes the socket (`window.__iwSocket`) the first time IW's page sends on `/_/ws/`, and the debug exporter uses it instead of waiting for the next keep-alive. Nothing is sent or changed by watching.
 - The exporters are wrapped unchanged (minus their opening comment) as `IW_EXPORTERS.debug` and `IW_EXPORTERS.cost` and run only from the panel.
-- Styles are one `<style>` element, removed when Reading layout is switched off. The secret-info and Discord checks run on page changes (once per animation frame at most); the picture check every 200 ms.
+- Styles are one `<style>` element per feature, removed when it is switched off, plus one for the text size; the picture height limit is a CSS variable (`--iwtk-pic-max`) set from the top bar's height and the chosen size. The secret-info and Discord checks run on page changes (once per animation frame at most); the picture check every 200 ms.
 
 ## Credits and licence
 
