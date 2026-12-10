@@ -609,6 +609,7 @@ const IW_EXPORTERS = {
     secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', on: true},
     discord: {label: 'Close the Discord popup', help: 'Closes IW\'s invitation to its Discord server', on: true},
     editor: {label: 'Wider editor fields', help: 'In the world editor, Name boxes fill their row, and the Description and Updating Instructions boxes of a Modify tracked item details effect can be dragged wider', on: true},
+    reorder: {label: 'Drag to reorder', help: 'In the world editor, drag the ⠿ grip at the top left of a block, character, tracked item, trigger, effect or condition to a new place; the toolkit then presses its up or down arrow for you, as many times as needed', on: true},
     options: {label: 'Record offered options', help: 'Keeps the options each turn offered, which no export keeps; download them from this panel', on: true},
   };
   const KEY = 'iw-builder-toolkit';
@@ -643,6 +644,18 @@ const IW_EXPORTERS = {
       .flow-panel-item.iwtk-wide { width: auto !important; flex: 0 1 auto !important; max-width: 100%; }
       .iwtk-wide .ps-etb-row-wrap { min-width: 0; }
       .iwtk-wide .ps-etb-row.ps-etb-resizable { resize: both; width: 400px; min-width: 160px; max-width: 100%; }`,
+    reorder: `
+      .iwtk-dragitem { position: relative; }
+      .iwtk-grip { position: absolute; left: 4px; top: 12px; z-index: 5; width: 20px; height: 28px; display: flex; align-items: center; justify-content: center;
+        color: #938F99; cursor: grab; font-size: 18px; line-height: 1; border-radius: 4px; user-select: none; touch-action: none; }
+      html.iwtk-grabbing, html.iwtk-grabbing * { cursor: grabbing !important; user-select: none !important; }
+      .iwtk-grip:hover { color: #d0bcff; background: rgba(208, 188, 255, .12); }
+      .iwtk-dragging { opacity: .45; }
+      .iwtk-drop-before { box-shadow: 0 -3px 0 #d0bcff; }
+      .iwtk-drop-after { box-shadow: 0 3px 0 #d0bcff; }
+      .iwtk-busy { position: fixed; inset: 0; z-index: 2147483646; cursor: progress; }
+      .iwtk-busy > div { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d1b20; color: #e6e1e5;
+        border: 1px solid #938F99; border-radius: 8px; padding: 8px 14px; font: 14px system-ui, sans-serif; }`,
   };
   const styles = {};
   function applyStyles() {
@@ -757,6 +770,114 @@ const IW_EXPORTERS = {
     }
   }
 
+  // ---------- Drag to reorder ----------
+  // IW's editor moves a block, character, tracked item, trigger, effect or condition one place per click of its up or
+  // down arrow, and redraws the whole list after each click. Each item gets a grip; dropping it elsewhere in the same
+  // list presses that item's own arrow as many times as needed, so IW itself does the moving and keeps its data right.
+  // Lists use angle icons, effects and conditions chevrons; the arrow buttons have no text (unlike the Name: toggle).
+  const isArrow = (b, dir) => !b.textContent.trim() && !!b.querySelector(`i.fa-angle-${dir}, i.fa-chevron-${dir}`);
+  const ownArrow = (item, dir) => $$('button', item).find(b => isArrow(b, dir)); // an item's own arrows come before any nested item's
+  // The list entry an arrow moves: the lowest ancestor with a sibling that has an arrow at the same depth, as entries
+  // of one list share a template. (Depth matters: a tracked item's header sits beside its own list of fields.)
+  const depthIn = (el, top) => { let d = 0; for (let x = el; x && x !== top; x = x.parentElement) d++; return d; };
+  function itemOfArrow(btn) {
+    for (let x = btn, d = 0; x.parentElement && x.parentElement !== document.body; x = x.parentElement, d++) {
+      if (x.parentElement.children.length < 2) continue;
+      for (const s of x.parentElement.children)
+        if (s !== x && $$('button', s).some(b => isArrow(b, 'down') && depthIn(b, s) === d)) return x;
+    }
+    return null;
+  }
+  let drag = null, dropMark = null, moving = false;
+  function markDrag() {
+    for (const btn of $$('button:not(.iwtk-arrow-seen)')) {
+      if (!isArrow(btn, 'down')) continue;
+      btn.classList.add('iwtk-arrow-seen');
+      const item = itemOfArrow(btn);
+      if (!item || item.classList.contains('iwtk-dragitem') || ownArrow(item, 'down') !== btn || !ownArrow(item, 'up')) continue;
+      item.classList.add('iwtk-dragitem');
+      const grip = document.createElement('span');
+      grip.className = 'iwtk-grip'; grip.textContent = '⠿'; grip.title = 'Drag to move';
+      item.prepend(grip);
+    }
+  }
+  // Pointer events rather than HTML drag and drop, so it works with a finger as well as a mouse.
+  const dragItemAt = (x, y, list) => {
+    let el = document.elementFromPoint(x, y), it = el && el.closest('.iwtk-dragitem');
+    while (it && it.parentElement !== list) it = it.parentElement && it.parentElement.closest('.iwtk-dragitem');
+    return it;
+  };
+  const clearMark = () => { if (dropMark) dropMark.classList.remove('iwtk-drop-before', 'iwtk-drop-after'); dropMark = null; };
+  function autoScroll() { // scroll while the pointer is held near the top or bottom of the window
+    if (!drag) return;
+    const edge = 70, y = drag.y, v = y < edge ? -(edge - y) / 3 : y > innerHeight - edge ? (y - innerHeight + edge) / 3 : 0;
+    if (v) { scrollBy(0, v); markDrop(drag.x, drag.y); }
+    requestAnimationFrame(autoScroll);
+  }
+  function markDrop(x, y) {
+    clearMark();
+    const over = dragItemAt(x, y, drag.list);
+    if (!over || over === drag.item) return;
+    const r = over.getBoundingClientRect();
+    over.classList.add(y < r.top + r.height / 2 ? 'iwtk-drop-before' : 'iwtk-drop-after'); dropMark = over;
+  }
+  document.addEventListener('pointerdown', e => {
+    const grip = e.target.closest && e.target.closest('.iwtk-grip');
+    if (!grip || e.button !== 0 || !on('reorder') || moving) return;
+    e.preventDefault();
+    const item = grip.parentElement;
+    drag = {item, list: item.parentElement, grip, x: e.clientX, y: e.clientY};
+    try { grip.setPointerCapture(e.pointerId); } catch { /* still works without */ }
+    item.classList.add('iwtk-dragging'); document.documentElement.classList.add('iwtk-grabbing');
+    requestAnimationFrame(autoScroll);
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    e.preventDefault(); drag.x = e.clientX; drag.y = e.clientY; markDrop(e.clientX, e.clientY);
+  }, true);
+  const endDrag = drop => {
+    if (!drag) return;
+    const {item, list} = drag, mark = dropMark, after = !!mark && mark.classList.contains('iwtk-drop-after');
+    item.classList.remove('iwtk-dragging'); document.documentElement.classList.remove('iwtk-grabbing'); clearMark(); drag = null;
+    if (!drop || !mark) return;
+    const kids = [...list.children], from = kids.indexOf(item), at = kids.indexOf(mark) + (after ? 1 : 0), to = at > from ? at - 1 : at;
+    if (from >= 0 && to !== from) moveTo(list, from, to);
+  };
+  document.addEventListener('pointerup', e => { if (drag) { markDrop(e.clientX, e.clientY); endDrag(true); } }, true);
+  document.addEventListener('pointercancel', () => endDrag(false), true);
+  document.addEventListener('keydown', e => { if (drag && e.key === 'Escape') endDrag(false); }, true);
+  // IW redraws the list after each click, sometimes at once and sometimes a moment later, and an old entry's arrows
+  // still move the item it was drawn for. So the moving item is followed by its text: each click waits until the item
+  // shows up one place further on before the next.
+  const sig = el => [...el.querySelectorAll('input, textarea')].map(i => i.value).join('|') + '|' + el.textContent.replace(/⠿/g, '').slice(0, 300);
+  const until = (test, ms) => new Promise(done => {
+    const t0 = Date.now(), tick = () => test() ? done(true) : Date.now() - t0 > ms ? done(false) : setTimeout(tick, 40);
+    tick();
+  });
+  async function moveTo(list, from, to) {
+    moving = true;
+    const dir = to > from ? 'down' : 'up', step = dir === 'down' ? 1 : -1, steps = Math.abs(to - from);
+    const id = sig(list.children[from]);
+    const busy = document.createElement('div'); busy.className = 'iwtk-busy'; busy.innerHTML = '<div></div>'; document.body.appendChild(busy);
+    let at = from, note = '';
+    try {
+      for (let i = 0; i < steps; i++) {
+        busy.firstChild.textContent = `Moving… ${i + 1} of ${steps}`;
+        await new Promise(r => setTimeout(r, 30)); // let the message show: each IW redraw holds up the page for a moment
+        const entry = list.children[at], btn = entry && ownArrow(entry, dir);
+        if (!btn || btn.disabled || sig(entry) !== id) { note = 'the list changed'; break; }
+        btn.click();
+        if (!await until(() => list.children[at + step] && sig(list.children[at + step]) === id, 20000)) { note = 'IW did not redraw the list'; break; }
+        at += step;
+      }
+    } finally { busy.remove(); moving = false; }
+    if (note) alertBox(`Stopped after ${Math.abs(at - from)} of ${steps} moves: ${note}.`);
+  }
+  function alertBox(text) { // a short note at the bottom of the page (a real alert() would block the page)
+    const n = document.createElement('div'); n.className = 'iwtk-busy'; n.style.pointerEvents = 'none'; n.innerHTML = '<div></div>'; n.firstChild.textContent = text;
+    document.body.appendChild(n); setTimeout(() => n.remove(), 5000);
+  }
+
   // ---------- Record offered options ----------
   // IW shows the offered options only while a turn waits for your action, and neither Export story nor the debug
   // export keeps them afterwards. Every 1.5 seconds this reads the turn heading and the option buttons, and stores
@@ -838,14 +959,21 @@ const IW_EXPORTERS = {
   }
 
   // ---------- Start ----------
-  function apply() { applyStyles(); refreshPanel(); }
+  function apply() {
+    applyStyles(); refreshPanel();
+    if (!on('reorder')) { // take the grips out again
+      $$('.iwtk-grip').forEach(g => g.remove());
+      $$('.iwtk-dragitem').forEach(x => x.classList.remove('iwtk-dragitem'));
+      $$('.iwtk-arrow-seen').forEach(b => b.classList.remove('iwtk-arrow-seen'));
+    } else if (document.body) markDrag();
+  }
   applyStyles();
   ready(() => {
     watchSocket(); applyStyles(); buildPanel(); refreshPanel();
     let queued = false;
     new MutationObserver(() => {
       if (queued) return; queued = true;
-      requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); if (on('editor')) markEditor(); });
+      requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); if (on('editor')) markEditor(); if (on('reorder')) markDrag(); });
     }).observe(document.body, {childList: true, subtree: true});
     setInterval(() => { if (on('follow')) try { follow(); } catch { /* the page is between views */ } }, 200);
     setInterval(() => { if (on('options')) recordOptions(); }, 1500);
