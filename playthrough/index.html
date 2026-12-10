@@ -84,14 +84,14 @@ try { const t = localStorage.getItem("iwstats-theme"); if (t === "light" || t ==
 <body>
 <main>
 <div class="row" style="justify-content:space-between"><h1>IW Playthrough Stats</h1><button id="theme" class="ghost" type="button" aria-label="Color theme">Theme: auto</button></div>
-<p class="lede">Stats for one playthrough of one world, from your Infinite Worlds credit activity export. For your whole account, see <a href="https://iwstats.netlify.app/">IW analyzer</a>; for a world you built, see <a href="../stats/">World Stats</a>.</p>
+<p class="lede">Stats for one playthrough of one world, from your Infinite Worlds credit activity export or a <a href="../cost/">cost history export</a>. For your whole account, see <a href="https://iwstats.netlify.app/">IW analyzer</a>; for a world you built, see <a href="../stats/">World Stats</a>.</p>
 
 <div class="drop panel" id="drop">
   <div class="row" style="justify-content:center">
-    <button type="button" id="pick">Load credit activity CSV</button>
+    <button type="button" id="pick">Load credit activity or cost history CSV</button>
     <input type="file" id="file" accept=".csv,text/csv" multiple class="hidden">
   </div>
-  <p class="note" style="margin-top:8px">or drop the file anywhere on the page. It is read in your browser and never uploaded. In Infinite Worlds, download it from your Credit activity page (<code>credit-activity-YYYY-MM-DD.csv</code>).</p>
+  <p class="note" style="margin-top:8px">or drop the file anywhere on the page. It is read in your browser and never uploaded. In Infinite Worlds, download it from your Credit activity page (<code>credit-activity-YYYY-MM-DD.csv</code>), or use the <a href="../cost/">Cost Exporter</a> (<code>IW-Cost-History-….csv</code>): its cost breakdown also prices free turns and shows where each turn's credits go.</p>
   <p id="loaded" class="note"></p>
 </div>
 
@@ -122,6 +122,13 @@ try { const t = localStorage.getItem("iwstats-theme"); if (t === "light" || t ==
     <div class="scroll"><table id="blocks"></table></div>
   </div>
 
+  <div class="panel hidden" id="partsPanel">
+    <h2>Where the credits go</h2>
+    <p class="note" id="partsNote"></p>
+    <div class="stack" id="partsStack"></div>
+    <div class="scroll"><table id="parts"></table></div>
+  </div>
+
   <div class="panel">
     <h2>Models used</h2>
     <p class="note">Share of turns played on each AI model, as named on each turn of the export.</p>
@@ -137,16 +144,18 @@ try { const t = localStorage.getItem("iwstats-theme"); if (t === "light" || t ==
 
   <div class="panel">
     <h2>Images</h2>
-    <div class="warn">The export doesn't say which turns got their automatic picture: that cost is part of the turn. It only lists images you made yourself (the "N images" rows, 4 credits each), with no world or turn named. This page credits each of those to the last turn you played before it, within 2 hours.</div>
+    <div class="warn" id="imgWarn"></div>
     <div class="tiles" id="imgTiles" style="margin:10px 0"></div>
     <p><strong>Turns with no image you made yourself</strong> <button type="button" class="ghost" id="copyGaps">Copy</button></p>
     <p class="list note" id="gaps"></p>
     <p><strong>Turns with images you made</strong></p>
     <p class="list note" id="withImg"></p>
+    <div id="autoBlock" class="hidden"><p><strong>Turns where IW made no picture</strong></p>
+    <p class="list note" id="noAuto"></p></div>
   </div>
 </div>
 
-<footer>Part of <a href="../">IW-Builder</a>. Dates are the export's own (your time zone when you downloaded it). Credits are shown as spent, rounded for display.</footer>
+<footer>Part of <a href="../">IW-Builder</a>. Dates: a credit activity export's own (your time zone when you downloaded it); a cost history export's times in this browser's time zone. Credits are shown as spent, rounded for display.</footer>
 </main>
 <div id="tip" class="hidden"></div>
 
@@ -183,43 +192,82 @@ function parseCSV(text) {
   return rows;
 }
 
-let allRows = [];      // deduped raw records
+let allRows = [];      // deduped records, one shape for both exports
 const seen = new Set();
 let files = [];
+const pad = n => String(n).padStart(2, "0");
+const localDate = ms => { const d = new Date(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const localTime = ms => { const d = new Date(ms); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); };
+// Model names: the credit activity export writes "AI Dolphin", the cost history "dolphin"; both become "Dolphin".
+const modelName = m => { m = (m || "").trim(); return m ? m[0].toUpperCase() + m.slice(1) : "unknown"; };
+// The cost history's cost_breakdown parts (credits per turn). Older turns have no image fields.
+const PARTS = [
+  ["inputs.instructions", "Input: instructions"], ["inputs.shortTermMemory", "Input: recent story"], ["inputs.longTermMemory", "Input: long-term memory"],
+  ["inputs.trackedItems", "Input: tracked items"], ["inputs.lorebooks", "Input: keyword blocks"], ["inputs.aiNotes", "Input: AI notes"], ["inputs.everythingElse", "Input: everything else"],
+  ["outputs.outcomeDescription", "Output: narration"], ["outputs.reasoning", "Output: thinking"], ["outputs.evaluation", "Output: evaluation"],
+  ["outputs.secretInfo", "Output: secret info"], ["outputs.trackedItems", "Output: tracked items"], ["outputs.everythingElse", "Output: everything else"],
+  ["images", "IW's picture"],
+];
+const PART_COLORS = ["--s1","--s7","--s5","--s4","--s6","--s9","--s9","--s2","--s8","--s3","--s5","--s4","--s9","--s3"];
 
 function addFile(name, text) {
   const rows = parseCSV(text);
   if (!rows.length) throw new Error("empty file");
   const h = rows[0].map(s => s.trim().toLowerCase());
-  const need = ["type", "credits", "world", "details"];
-  for (const k of need) if (h.indexOf(k) < 0) throw new Error("this doesn't look like a credit activity export (no \"" + k + "\" column)");
-  const ix = k => h.indexOf(k);
+  const ix = k => h.indexOf(k.toLowerCase());
+  const cost = ix("total_cost") >= 0 && ix("turn_number") >= 0;
+  if (!cost) for (const k of ["type", "credits", "world", "details"]) if (ix(k) < 0) throw new Error("this doesn't look like a credit activity or cost history export (no \"" + k + "\" column)");
   let added = 0;
   for (let i = 1; i < rows.length; i++) {
-    const r = rows[i]; const key = r.join("\u0001");
-    if (seen.has(key)) continue; seen.add(key);
-    const utc = ix("datetime_utc") >= 0 ? r[ix("datetime_utc")] : "";
-    const date = ix("date") >= 0 && r[ix("date")] ? r[ix("date")] : utc.slice(0, 10);
-    const time = ix("time") >= 0 ? r[ix("time")] : utc.slice(11, 19);
-    const ms = Date.parse(utc) || Date.parse(date + "T" + time + "Z") || 0;
-    allRows.push({ date, time, ms, order: allRows.length, type: r[ix("type")], credits: parseFloat(r[ix("credits")]) || 0, world: r[ix("world")] || "", details: r[ix("details")] || "" });
-    added++;
+    const r = rows[i];
+    const get = k => ix(k) >= 0 ? (r[ix(k)] ?? "") : "";
+    const num = k => { const v = get(k); return v === "" ? null : parseFloat(v); };
+    let rec;
+    if (cost) {
+      const ms = Date.parse(get("datetime")) || 0, type = get("type");
+      const key = "c\u0001" + type + "\u0001" + get("datetime") + "\u0001" + get("total_cost") + "\u0001" + get("world_name") + "\u0001" + get("turn_number");
+      if (seen.has(key)) continue; seen.add(key);
+      rec = { src: "cost", date: localDate(ms), time: localTime(ms), ms, order: allRows.length, type, credits: -(num("total_cost") || 0), world: get("world_name") };
+      if (type === "turn") {
+        const parts = {}; let any = false, full = 0;
+        for (const [k] of PARTS) { const v = num("cost_breakdown." + k); if (v != null) { parts[k] = v; any = true; } }
+        for (const k of ["images", "inputs.total", "outputs.total"]) { const v = num("cost_breakdown." + k); if (v != null) full += v; }
+        rec.turn = { n: parseInt(get("turn_number"), 10) || 0, model: modelName(get("ai_profile")), free: get("free_turn_mode") === "true",
+          parts: any ? parts : null, full: num("cost_breakdown.inputs.total") != null ? full : null, auto: num("cost_breakdown.num_images") };
+      } else if (type === "images") rec.details = (num("num_images") || 1) + " images";
+    } else {
+      const key = r.join("\u0001");
+      if (seen.has(key)) continue; seen.add(key);
+      const utc = get("datetime_utc"), date = get("date") || utc.slice(0, 10), time = get("time") || utc.slice(11, 19);
+      const ms = Date.parse(utc) || Date.parse(date + "T" + time + "Z") || 0;
+      rec = { src: "activity", date, time, ms, order: allRows.length, type: get("type"), credits: parseFloat(get("credits")) || 0, world: get("world"), details: get("details") };
+      if (rec.type === "turn") {
+        const m = /Turn\s+(\d+)(?:,\s*AI\s+([^,]+))?/i.exec(rec.details);
+        if (!m) continue;
+        rec.turn = { n: +m[1], model: modelName(m[2]), free: /free turn/i.test(rec.details), parts: null, full: null, auto: null };
+      }
+    }
+    allRows.push(rec); added++;
   }
-  files.push(name + " (" + fmt(added) + " new rows)");
+  files.push(name + " (" + (cost ? "cost history, " : "") + fmt(added) + " new rows)");
 }
 
 /* ---------- Build playthroughs ---------- */
 let worlds = [];   // [{name, plays:[...], last}]
 function build() {
-  const rows = allRows.slice().sort((a, b) => a.ms - b.ms || a.order - b.order);
+  // With both exports loaded, the cost history covers its own period (a day either side) and the credit activity
+  // export adds only turns and images outside it: the two can't be matched row by row.
+  const c = allRows.filter(r => r.src === "cost" && r.ms);
+  const from = c.length ? Math.min(...c.map(r => r.ms)) - 864e5 : Infinity, to = c.length ? Math.max(...c.map(r => r.ms)) + 864e5 : -Infinity;
+  const rows = allRows.filter(r => r.src === "cost" || r.ms < from || r.ms > to).sort((a, b) => a.ms - b.ms || a.order - b.order);
   const byWorld = new Map();
   let lastTurn = null;
   let unassigned = 0;
   for (const r of rows) {
     if (r.type === "turn") {
-      const m = /Turn\s+(\d+)(?:,\s*AI\s+([^,]+))?/i.exec(r.details);
-      if (!m) continue;
-      const t = { n: +m[1], model: (m[2] || "unknown").trim(), free: /free turn/i.test(r.details), cost: -r.credits, date: r.date, time: r.time, ms: r.ms, imgs: 0, imgCost: 0 };
+      const t = { ...r.turn, cost: -r.credits, date: r.date, time: r.time, ms: r.ms, imgs: 0, imgCost: 0 };
+      // what the turn cost: the breakdown, which free turns keep too; a turn with an empty breakdown and no charge is left out
+      t.val = t.full != null ? (t.full || t.cost || t.free ? t.full : null) : t.free ? null : t.cost;
       const wname = r.world || "(no world name)";
       let w = byWorld.get(wname);
       if (!w) { w = { name: wname, plays: [] }; byWorld.set(wname, w); }
@@ -302,7 +350,7 @@ function barChart(el, bars, { avg, height = 200, xLabels = [], fmtY = v => fmt(v
   for (let k = 0; k <= 4; k++) { const v = max * k / 4; s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtY(v) + "</text>"; }
   bars.forEach((b, i) => {
     const h = b.v > 0 ? Math.max(1, y(0) - y(b.v)) : (b.stub ? 3 : 0);
-    s += '<rect x="' + (L + i * bw + gap / 2) + '" y="' + (y(0) - h) + '" width="' + Math.max(0.6, bw - gap) + '" height="' + h + '" rx="' + (bw > 8 ? 2 : 0) + '" fill="' + (b.v > 0 ? b.color : "var(--muted)") + '" data-tip="' + esc(b.tip) + '"/>';
+    s += '<rect x="' + (L + i * bw + gap / 2) + '" y="' + (y(0) - h) + '" width="' + Math.max(0.6, bw - gap) + '" height="' + h + '" rx="' + (bw > 8 ? 2 : 0) + '" fill="' + (b.v > 0 ? b.color : "var(--muted)") + '"' + (b.fade ? ' fill-opacity="0.45"' : "") + ' data-tip="' + esc(b.tip) + '"/>';
     if (b.label) s += '<text x="' + (L + i * bw + bw / 2) + '" y="' + (y(0) - h - 4) + '" text-anchor="middle">' + b.label + "</text>";
   });
   if (avg) s += '<line class="avg" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avg) + '" y2="' + y(avg) + '"/><text class="halo" x="' + (L + 6) + '" y="' + (y(avg) - 5) + '">avg ' + fmtY(avg) + "</text>";
@@ -333,6 +381,11 @@ function render() {
 
   const spent = T.reduce((s, t) => s + t.cost, 0);
   const paid = T.filter(t => !t.free), free = T.length - paid.length;
+  // With a cost history, each turn's breakdown gives what it cost, free turns included; otherwise what was billed.
+  const hasFull = T.some(t => t.full != null);
+  const V = t => hasFull ? t.val : t.cost;
+  const valued = T.filter(t => V(t) != null), worth = valued.reduce((s, t) => s + V(t), 0);
+  const freeWorth = T.filter(t => t.free && t.full != null).reduce((s, t) => s + t.full, 0);
   const paidSpent = paid.reduce((s, t) => s + t.cost, 0);
   const distinct = plays.reduce((s, p) => s + p.distinct, 0);
   const retries = T.length - distinct;
@@ -348,24 +401,30 @@ function render() {
   $("sub").textContent = (multi ? "All " + plays.length + " playthroughs together" : "Playthrough " + (w.plays.length > 1 ? "#" + plays[0].idx + " of " + w.plays.length : "") + (plays[0].minN > 1 ? " (picks up at Turn " + plays[0].minN + ": it began before this export or from a save)" : "")).trim();
 
   $("tiles").innerHTML =
-    tile("Avg cost per turn", fmt(T.length ? spent / T.length : 0, 1), paid.length ? fmt(paidSpent / paid.length, 1) + " per paid turn" : "all turns free") +
-    tile("Credits spent", fmt(spent), "on turns" + (imgCost ? ", plus " + fmt(imgCost) + " on images" : "")) +
+    (hasFull
+      ? tile("Avg cost per turn", fmt(valued.length ? worth / valued.length : 0, 1), (freeWorth ? "free turns at their full cost; " : "") + (paid.length ? fmt(paidSpent / paid.length, 1) + " billed per paid turn" : "all turns free"))
+      : tile("Avg cost per turn", fmt(T.length ? spent / T.length : 0, 1), paid.length ? fmt(paidSpent / paid.length, 1) + " per paid turn" : "all turns free")) +
+    tile("Credits spent", fmt(spent), "on turns" + (imgCost ? ", plus " + fmt(imgCost) + " on images" : "") + (freeWorth ? "; free turns saved " + fmt(freeWorth) : "")) +
     tile("Turns played", fmt(T.length), (multi ? "furthest turn " + fmt(reached) : "reached Turn " + fmt(reached)) + (retries ? ", " + fmt(retries) + (retries === 1 ? " retry" : " retries") : "")) +
-    tile("Free turns", fmt(free), free ? pct(free, T.length) + " of turns" : "") +
+    tile("Free turns", fmt(free), free ? pct(free, T.length) + " of turns" + (freeWorth ? ", worth " + fmt(freeWorth) + " credits" : "") : "") +
     tile("Started", niceDate(firstDate), T[0].time ? "at " + T.slice().sort((a, b) => a.ms - b.ms)[0].time.slice(0, 5) : "") +
     tile("Last played", niceDate(lastDate), span === 1 ? "same day" : fmt(span) + " days from start to finish") +
     tile("Turns per day", fmt(T.length / daysPlayed, 1), "per day played (" + fmt(daysPlayed) + "); " + fmt(T.length / span, 1) + " per calendar day") +
     tile("Main model", esc(models[0][0]), pct(models[0][1], T.length) + " of turns" + (models.length > 1 ? ", " + (models.length - 1) + " other" + (models.length > 2 ? "s" : "") : ""));
 
   // cost per turn chart, in play order
-  const avg = T.length ? spent / T.length : 0;
+  const avg = hasFull ? (valued.length ? worth / valued.length : 0) : T.length ? spent / T.length : 0;
   const ordered = plays.flatMap(p => p.turns);
   const step = Math.max(1, Math.ceil(ordered.length / Math.max(4, Math.floor($("costChart").clientWidth / 80))));
-  $("costNote").textContent = "Each bar is one turn as billed, in the order played; a retried turn shows once per try. Dashed line: average " + fmt(avg, 1) + "." + (free ? " Free turns show as a short gray stub." : "");
+  $("costNote").textContent = (hasFull
+    ? "Each bar is one turn's full cost from the cost breakdown, in the order played; a retried turn shows once per try. Free turns are drawn faded at what they would have cost."
+    : "Each bar is one turn as billed, in the order played; a retried turn shows once per try." + (free ? " Free turns show as a short gray stub." : "")) + " Dashed line: average " + fmt(avg, 1) + ".";
   $("costLegend").innerHTML = models.map(([m]) => '<span><i class="sw" style="background:' + colorFor(m) + '"></i>' + esc(m) + "</span>").join("");
+  const io = t => { const p = t.parts; if (!p) return ""; const sum = pre => Object.entries(p).filter(([k]) => k.startsWith(pre)).reduce((s, [, v]) => s + v, 0);
+    return "<br>in " + fmt(sum("inputs."), 1) + " · out " + fmt(sum("outputs."), 1) + (p.images != null ? " · picture " + fmt(p.images, 1) : ""); };
   $("costChart").innerHTML = barChart($("costChart"), ordered.map(t => ({
-    v: t.cost, stub: t.free, color: colorFor(t.model),
-    tip: "<b>Turn " + t.n + "</b> · " + esc(t.model) + (t.free ? " · free" : "") + "<br>" + fmt(t.cost, 2) + " credits<br>" + niceDate(t.date) + " " + t.time.slice(0, 5) + (t.imgs ? "<br>+" + t.imgs + " image" + (t.imgs > 1 ? "s" : "") + " you made" : "")
+    v: V(t) || 0, stub: t.free && V(t) == null, fade: t.free && t.full != null, color: colorFor(t.model),
+    tip: "<b>Turn " + t.n + "</b> · " + esc(t.model) + (t.free ? " · free" : "") + "<br>" + (t.free && t.full != null ? "worth " + fmt(t.full, 2) + " credits, billed 0" : fmt(t.cost, 2) + " credits") + io(t) + "<br>" + niceDate(t.date) + " " + t.time.slice(0, 5) + (t.imgs ? "<br>+" + t.imgs + " image" + (t.imgs > 1 ? "s" : "") + " you made" : "")
   })), { avg, xLabels: ordered.map((t, i) => ({ i, text: "T" + t.n })).filter((_, i) => i % step === 0) });
   bindTips($("costChart"));
 
@@ -381,10 +440,10 @@ function render() {
         blocks[b].turns.push(t); blocks[b].lo = Math.min(blocks[b].lo, t.n); blocks[b].hi = Math.max(blocks[b].hi, t.n);
       });
     });
-    $("blocksNote").textContent = "The turns from first to last split into ten equal parts, so you can see whether the game gets dearer as it goes on." + (multi ? " With all playthroughs together, each one is split on its own and the parts are added up." : "") + (T.length < 100 ? " Under 100 turns each block is only a few turns, so read the trend loosely." : "");
+    $("blocksNote").textContent = "The turns from first to last split into ten equal parts, so you can see whether the game gets dearer as it goes on." + (hasFull ? " Averages use each turn's full cost, free turns included; Per paid turn is as billed." : "") + (multi ? " With all playthroughs together, each one is split on its own and the parts are added up." : "") + (T.length < 100 ? " Under 100 turns each block is only a few turns, so read the trend loosely." : "");
     const bs = blocks.map((b, i) => {
-      const c = b.turns.reduce((s, t) => s + t.cost, 0); const pc = b.turns.filter(t => !t.free);
-      return { i, b, n: b.turns.length, avg: b.turns.length ? c / b.turns.length : 0, paidAvg: pc.length ? pc.reduce((s, t) => s + t.cost, 0) / pc.length : 0, c };
+      const vt = b.turns.filter(t => V(t) != null), c = vt.reduce((s, t) => s + V(t), 0); const pc = b.turns.filter(t => !t.free);
+      return { i, b, n: b.turns.length, avg: vt.length ? c / vt.length : 0, paidAvg: pc.length ? pc.reduce((s, t) => s + t.cost, 0) / pc.length : 0, c };
     });
     $("blocksChart").innerHTML = barChart($("blocksChart"), bs.map(x => ({ v: x.avg, color: "var(--s1)", label: x.n ? fmt(x.avg, 0) : "", tip: "<b>" + (x.i * 10) + "–" + (x.i * 10 + 10) + "%</b><br>" + (x.n ? "Turns " + x.b.lo + "–" + x.b.hi + ", " + x.n + " played<br>avg " + fmt(x.avg, 1) : "no turns") })),
       { avg, height: 170, xLabels: bs.map(x => ({ i: x.i, text: $("blocksChart").clientWidth < 600 ? (x.i * 10 + 10) + "%" : (x.i * 10) + "–" + (x.i * 10 + 10) + "%" })) });
@@ -399,12 +458,31 @@ function render() {
 
   // models
   $("modelStack").innerHTML = models.map(([m, k]) => '<div style="width:' + (100 * k / T.length) + "%;background:" + colorFor(m) + '" title="' + esc(m) + " " + pct(k, T.length) + '"></div>').join("");
-  $("models").innerHTML = "<tr><th>Model</th><th class=n>Share</th><th class=n>Turns</th><th class=n>Free</th><th class=n>Credits</th><th class=n>Per paid turn</th><th>First</th><th>Last</th></tr>" + models.map(([m, k]) => {
-    const ts = T.filter(t => t.model === m), pt = ts.filter(t => !t.free);
+  $("models").innerHTML = "<tr><th>Model</th><th class=n>Share</th><th class=n>Turns</th><th class=n>Free</th><th class=n>Credits</th><th class=n>Per paid turn</th>" + (hasFull ? "<th class=n>Per turn, full cost</th>" : "") + "<th>First</th><th>Last</th></tr>" + models.map(([m, k]) => {
+    const ts = T.filter(t => t.model === m), pt = ts.filter(t => !t.free), ft = ts.filter(t => t.full != null);
+    const fullCell = hasFull ? "<td class=n>" + (ft.length ? fmt(ft.reduce((s, t) => s + t.full, 0) / ft.length, 1) : "–") + "</td>" : "";
     const c = ts.reduce((s, t) => s + t.cost, 0);
     const ds = ts.map(t => t.date).sort();
-    return '<tr><td><span class="row" style="gap:6px"><i class="sw" style="background:' + colorFor(m) + '"></i>' + esc(m) + "</span></td><td class=n>" + pct(k, T.length) + "</td><td class=n>" + fmt(k) + "</td><td class=n>" + fmt(k - pt.length) + "</td><td class=n>" + fmt(c) + "</td><td class=n>" + (pt.length ? fmt(pt.reduce((s, t) => s + t.cost, 0) / pt.length, 1) : "–") + "</td><td>" + shortDate(ds[0]) + "</td><td>" + shortDate(ds[ds.length - 1]) + "</td></tr>";
+    return '<tr><td><span class="row" style="gap:6px"><i class="sw" style="background:' + colorFor(m) + '"></i>' + esc(m) + "</span></td><td class=n>" + pct(k, T.length) + "</td><td class=n>" + fmt(k) + "</td><td class=n>" + fmt(k - pt.length) + "</td><td class=n>" + fmt(c) + "</td><td class=n>" + (pt.length ? fmt(pt.reduce((s, t) => s + t.cost, 0) / pt.length, 1) : "–") + "</td>" + fullCell + "<td>" + shortDate(ds[0]) + "</td><td>" + shortDate(ds[ds.length - 1]) + "</td></tr>";
   }).join("");
+
+  // where the credits go (cost history only)
+  const withParts = T.filter(t => t.parts);
+  $("partsPanel").classList.toggle("hidden", !withParts.length);
+  if (withParts.length) {
+    const avgOf = (ts, k) => { const h = ts.filter(t => t.parts[k] != null); return h.length ? h.reduce((s, t) => s + t.parts[k], 0) / h.length : null; };
+    const tenth = Math.max(1, Math.ceil(withParts.length / 10)), head = withParts.slice(0, tenth), tail = withParts.slice(-tenth);
+    const rows = PARTS.map(([k, label], i) => ({ k, label, color: "var(" + PART_COLORS[i] + ")", avg: avgOf(withParts, k), a: avgOf(head, k), z: avgOf(tail, k) })).filter(r => r.avg != null && r.avg > 0.005);
+    const total = rows.reduce((s, r) => s + r.avg, 0);
+    const trend = withParts.length >= 20;
+    $("partsNote").textContent = "Average credits per turn by part, from the cost breakdown of " + fmt(withParts.length) + " turn" + (withParts.length === 1 ? "" : "s") + (withParts.length < T.length ? " (the others have none)" : "") + ", free turns included." + (trend ? " First and last 10% are the first and last " + fmt(tenth) + " turns played, to show which parts grow as the story gets longer." : "") + (rows.some(r => r.k === "images") ? " IW's picture is priced only on turns since IW added it to the breakdown." : "");
+    $("partsStack").innerHTML = rows.map(r => '<div style="width:' + (100 * r.avg / total) + "%;background:" + r.color + '" title="' + esc(r.label) + " " + pct(r.avg, total) + '"></div>').join("");
+    $("parts").innerHTML = "<tr><th>Part</th><th class=n>Per turn</th><th class=n>Share</th>" + (trend ? "<th class=n>First 10%</th><th class=n>Last 10%</th><th class=n>Change</th>" : "") + "</tr>" + rows.map(r => {
+      const ch = r.a && r.z != null ? (r.z / r.a - 1) * 100 : null;
+      return '<tr><td><span class="row" style="gap:6px"><i class="sw" style="background:' + r.color + '"></i>' + esc(r.label) + "</span></td><td class=n>" + fmt(r.avg, 1) + "</td><td class=n>" + pct(r.avg, total) + "</td>" +
+        (trend ? "<td class=n>" + (r.a != null ? fmt(r.a, 1) : "–") + "</td><td class=n>" + (r.z != null ? fmt(r.z, 1) : "–") + "</td><td class=n>" + (ch == null ? "–" : (ch >= 0 ? "+" : "−") + fmt(Math.abs(ch), 0) + "%") + "</td>" : "") + "</tr>";
+    }).join("") + "<tr><td><strong>Total</strong></td><td class=n><strong>" + fmt(total, 1) + "</strong></td><td class=n>100%</td>" + (trend ? "<td></td><td></td><td></td>" : "") + "</tr>";
+  }
 
   // turns per day (every calendar day in the span)
   const days = []; for (let d = dayNum(firstDate); d <= dayNum(lastDate); d++) days.push(dayStr(d));
@@ -425,6 +503,18 @@ function render() {
     tile("Images you made", fmt(imgs), imgs ? fmt(imgCost) + " credits" : "none found") +
     tile("Turns without one", fmt(gaps.length), "listed below");
   const num = set => [...set].map(k => +k.split(":")[1]);
+  // IW's own picture: the cost history says how many it made for each turn (on turns since it started recording that)
+  const autoKnown = plays.flatMap(p => p.turns.filter(t => t.auto != null).map(t => [p, t]));
+  $("imgWarn").textContent = autoKnown.length
+    ? "The cost history says whether IW made each turn's picture (on turns since IW started recording it: " + fmt(autoKnown.length) + " of these " + fmt(T.length) + "). Images you made yourself (the \"N images\" rows, 4 credits each) name no world or turn, so this page credits each to the last turn you played before it, within 2 hours."
+    : "The export doesn't say which turns got their automatic picture: that cost is part of the turn. It only lists images you made yourself (the \"N images\" rows, 4 credits each), with no world or turn named. This page credits each of those to the last turn you played before it, within 2 hours." + (hasFull ? "" : " A cost history export from the Cost Exporter says which turns got their picture.");
+  $("autoBlock").classList.toggle("hidden", !autoKnown.length);
+  if (autoKnown.length) {
+    const noAuto = new Set(autoKnown.filter(([, t]) => !t.auto).map(([p, t]) => key(p, t)));
+    const made = autoKnown.filter(([, t]) => t.auto > 0).length;
+    $("imgTiles").innerHTML += tile("Turns with IW's picture", pct(made, autoKnown.length), fmt(made) + " of " + fmt(autoKnown.length) + " turns recorded");
+    $("noAuto").textContent = multi ? "Pick a single playthrough to list its turns." : noAuto.size ? ranges(num(noAuto)) : "None: IW made a picture for every recorded turn.";
+  }
   if (multi) { $("gaps").textContent = $("withImg").textContent = "Pick a single playthrough to list its turns."; }
   else {
     $("gaps").textContent = gaps.length ? ranges(num(gaps)) : "None: every turn has at least one.";
