@@ -14,7 +14,7 @@
 // @updateURL    https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // @downloadURL  https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // ==/UserScript==
-// Updated: 2026-12-10 00:54 UTC
+// Updated: 2026-12-10 01:21 UTC
 
 /* Built by script/build.mjs from script/src/toolkit.js, debug/IW-Debug-Exporter-bookmarklet.js and
  * cost/IW-Cost-Exporter-bookmarklet.js (https://iw-builder.github.io/script/). Edit those, not this file.
