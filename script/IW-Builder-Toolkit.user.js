@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.4.0
+// @version      1.4.1
 // @description  Infinite Worlds reading tweaks (optional light mode, picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
 // @author       UhhWeForgotDre
 // @license      MIT
@@ -44,7 +44,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.4.0';
+const IW_TOOLKIT_VERSION = '1.4.1';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
@@ -584,11 +584,14 @@ const IW_EXPORTERS = {
   'use strict';
   if (window.IWToolkit) return;
 
-  // ---------- IW's connection, from page load ----------
+  // ---------- IW's connection, from page load ---------- [feature: debug export; standalone]
   // The debug exporter needs IW's own WebSocket. Watching it from the start means the exporter does not have
   // to wait for the page's next keep-alive message. Nothing is sent or changed: the page's messages pass through.
   // Hooked again once the page has loaded, in case a script swapped in another WebSocket class.
   function watchSocket() {
+    // Wraps WebSocket.prototype.send, so every socket on the page (including ones made later) passes through it.
+    // IW's game socket is the one whose url has /_/ws/. readyState > 1 means the noted socket is closing or closed,
+    // so a newer live one replaces it. The __iwToolkit mark stops the wrapper wrapping itself on the second call.
     const proto = window.WebSocket && window.WebSocket.prototype;
     if (!proto || proto.send.__iwToolkit) return;
     const send = proto.send;
@@ -601,7 +604,10 @@ const IW_EXPORTERS = {
   }
   watchSocket();
 
-  // ---------- Settings ----------
+  // ---------- Settings ---------- [shared: every feature]
+  // FEATURES is the list of switches: key, panel label, tooltip (help), panel group and default (on). The panel lists
+  // them in this order, and the order matters: the Text size and Picture rows are drawn where the Story Mode group
+  // ends (see refreshPanel). saved holds only what the person changed, so on() falls back to the default.
   const FEATURES = {
     light: {label: 'Light mode', help: 'Shows IW light instead of dark, on every page (story, menus, editor); pictures and videos keep their real colors. Off by default', group: 'Story Mode', on: false},
     layout: {label: 'Reading layout', help: 'Pictures and videos fit the window below the top bar (drag the corner at the bottom right of a picture to make it smaller); wider page and dialogs; wider Illustration details', group: 'Story Mode', on: true},
@@ -618,19 +624,29 @@ const IW_EXPORTERS = {
   const on = name => saved[name] ?? FEATURES[name].on;
   const set = (name, value) => { saved[name] = !!value; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode */ } apply(); };
 
+  // Helpers [shared]. norm: text with runs of whitespace made one space. visible: shown on the page (an element with
+  // display:none, or inside one, has no client rects). $$: querySelectorAll as an array. typing: the focus is in a
+  // text field, so single-key shortcuts must not fire. ready: run now, or once the page's HTML has loaded (the script
+  // starts at document-start, before <body> exists).
   const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim();
   const visible = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const typing = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
   const ready = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, {once: true}) : fn();
 
-  // ---------- Styles ----------
+  // ---------- Styles ---------- [shared: light, layout, editor, reorder; text size]
+  // One stylesheet per feature, keyed by the feature's name. applyStyles() adds a feature's <style> element while it is
+  // on and removes it when it is off, so switching a feature off leaves no trace of its CSS.
   const CSS = {
     // Light mode turns the whole page's colors around (dark becomes light, hues kept), then turns pictures, videos and
     // inline background pictures back, so it needs none of IW's class names and works on any of its interfaces.
     light: `
       html { filter: invert(1) hue-rotate(180deg); background: #000; }
       img, video, canvas, iframe, [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }`,
+    // [feature: layout] The first selector finds the turn's picture by the exact inline style IW gives its holder
+    // (kept from HiEv's script); if IW changes that style string, this rule stops matching. --iwtk-pic-max comes from
+    // sizeVars(). The .iwtk-pic-handle rules style the resize corner from placeHandle(). The last three rules widen the
+    // page and the dialogs.
     layout: `
       .anvil-panel-section .has-components .anvil-spacing-above-small[style="min-height: 20px; text-align: center; overflow: clip; position: relative;"] > img {
         transition: margin-top 0.2s ease-out; width: auto !important; max-height: var(--iwtk-pic-max) !important; }
@@ -643,6 +659,7 @@ const IW_EXPORTERS = {
       .anvil-panel-section-container { max-width: 2000px !important; }
       .modal-lg, .modal-dialog:has(.anvil-role-saveload-dialog) { width: 90% !important; }
       @media (min-width: 768px) { .modal-sm { width: min(90vw, max(800px, 60%)); } }`,
+    // [feature: editor]
     // The classes are added by markEditor(): CSS alone can't tell a Name box or these two effect fields apart.
     editor: `
       .anvil-panel-col.iwtk-name-col { flex: 1 1 0 !important; }
@@ -653,6 +670,8 @@ const IW_EXPORTERS = {
       .flow-panel-item.iwtk-wide { width: auto !important; flex: 0 1 auto !important; max-width: 100%; }
       .iwtk-wide .ps-etb-row-wrap { min-width: 0; }
       .iwtk-wide .ps-etb-row.ps-etb-resizable { resize: both; width: 400px; min-width: 160px; max-width: 100%; }`,
+    // [feature: reorder] .iwtk-* classes are all added by the Drag to reorder code; .iwtk-busy is also used by
+    // alertBox() for its notes.
     reorder: `
       .iwtk-dragitem { position: relative; }
       .iwtk-grip { position: absolute; left: 4px; top: 12px; z-index: 5; width: 20px; height: 28px; display: flex; align-items: center; justify-content: center;
@@ -667,18 +686,24 @@ const IW_EXPORTERS = {
       .iwtk-busy > div { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d1b20; color: #e6e1e5;
         border: 1px solid #938F99; border-radius: 8px; padding: 8px 14px; font: 14px system-ui, sans-serif; }`,
   };
-  const styles = {};
+  const styles = {}; // the <style> element of each feature that is on, by name, plus styles.text for the text size
+  // ---------- Text size and picture size ---------- [text size: standalone; picture size: feature: layout]
   // Text size for the story (IW's is 16 px) and picture size (a share of the window height below IW's top bar).
+  // Both are kept in saved (as textSize and picScale) beside the switches, but neither is a switch: the panel shows
+  // them as rows of buttons instead.
   const TEXT_SIZES = {Normal: 0, Large: 18, Larger: 20};
   const textSize = () => TEXT_SIZES[saved.textSize] !== undefined ? saved.textSize : 'Normal';
   const picScale = () => Math.min(1, Math.max(0.3, +saved.picScale || 1));
   const savePrefs = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private mode */ } };
+  // sizeVars() runs every 200 ms; lastMax keeps it from writing the same value to the page each time.
   let lastMax = '';
   function sizeVars() { // the picture's height limit: what is left of the window below the top bar, times the chosen size
     const bar = document.querySelector('header.iw-top-bar'), h = bar ? bar.offsetHeight : 0;
     const max = `calc((100vh - ${h + 12}px) * ${picScale()})`;
     if (max !== lastMax) { lastMax = max; document.documentElement.style.setProperty('--iwtk-pic-max', max); }
   }
+  // [shared] Adds or removes each feature's <style> to match its switch, then sets the text size (an empty rule for
+  // Normal) and the picture height. Called at start, when the page has loaded, and on every switch change (apply).
   function applyStyles() {
     const root = document.head || document.documentElement;
     if (!root) return; // before the page exists (run at document-start): the DOMContentLoaded call adds them
@@ -693,7 +718,10 @@ const IW_EXPORTERS = {
     sizeVars();
   }
 
-  // ---------- Keyboard shortcuts ----------
+  // ---------- Keyboard shortcuts ---------- [feature: keys]
+  // One keyup listener for the whole page. Each key presses one of IW's own buttons, found by its title, role or icon,
+  // so nothing here talks to IW directly. With several pagers on a page, the arrows use the last one (.pop()).
+  // 'e' opens the image instructions, or closes them when a dialog is already open.
   const clickFirst = (sel, i = 0) => { const b = $$(sel)[i]; if (b) b.click(); };
   document.addEventListener('keyup', e => {
     if (!on('keys') || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -715,10 +743,19 @@ const IW_EXPORTERS = {
     }
   });
 
-  // ---------- Picture follows the text ----------
+  // ---------- Picture follows the text ---------- [feature: follow]
   // Moves the turn's picture (and video) down as you scroll, without pushing the page footer down.
+  // How it works (adapted from HiEv's jQuery version): every 200 ms, pos is how far the top of the picture's column has
+  // scrolled up under the top bar. The picture gets that as its top margin, so it stays level with the top of the
+  // window. A tall margin can stretch the page and push the footer down; after each downward move the footer's place
+  // is checked 100 ms later, and if it moved, the picture is pulled back by the same amount and that margin is kept
+  // as the limit for this turn (imgState, per picture). The limit resets on a new turn, or when you scroll 80 px or
+  // more back up. skip leaves the footer check out for the first three moves of a new turn, while IW is still
+  // drawing it, and the check runs only when the turn has finished loading (its redo or save icon shows).
   const imgState = new WeakMap();
   const offsetTop = el => el.getBoundingClientRect().top + window.scrollY;
+  // offsetTop: an element's top from the top of the page. positionTop: its top inside the nearest positioned ancestor,
+  // minus its own top margin (so a margin set earlier is not counted twice).
   function positionTop(el) { // like jQuery's .position().top
     let p = el.offsetParent;
     while (p && p !== document.documentElement && getComputedStyle(p).position === 'static') p = p.offsetParent;
@@ -762,9 +799,13 @@ const IW_EXPORTERS = {
     }
   }
 
-  // ---------- Picture size handle ----------
+  // ---------- Picture size handle ---------- [feature: layout]
   // A corner on the turn's picture: drag it up to make the picture smaller (down to 30% of the window height) or down to
   // make it bigger again (up to the full height below the top bar). Double-click it for the full size. Kept per browser.
+  // One handle element, moved onto whichever picture is showing (placeHandle runs every 200 ms). sizing holds the
+  // drag's start (pointer y, picture height and scale); the new scale is the start scale times the new height over
+  // the start height, kept between 0.3 and 1 and rounded to whole percents. setPointerCapture keeps the drag going
+  // when the pointer leaves the small handle.
   let handle = null, sizing = null;
   function placeHandle() {
     const img = $$('div.column-panel.col-padding-huge img').find(i => i.parentElement.classList.contains('anvil-image') && visible(i));
@@ -791,7 +832,10 @@ const IW_EXPORTERS = {
     handle.style.top = (img.offsetTop + img.offsetHeight - 24) + 'px';
   }
 
-  // ---------- Always show secret info, close the Discord popup ----------
+  // ---------- Always show secret info, close the Discord popup ---------- [features: secrets, discord]
+  // Both run on every page change (the MutationObserver at the bottom). revealSecrets presses the Reveal button only
+  // while it shows the eye icon (hidden), so it does not hide the info again. closeDiscord knows the popup by its
+  // invite link and presses its green (btn-success) button, which closes it.
   function revealSecrets() {
     for (const b of $$('[title^="Reveal secret information"] button')) if (visible(b) && b.querySelector('i.fa-eye')) b.click();
   }
@@ -799,7 +843,7 @@ const IW_EXPORTERS = {
     if (document.querySelector('.modal-content a[href="https://discord.gg/eJKbKwdArY"]')) $$('.modal-content .btn-success').forEach(b => b.click());
   }
 
-  // ---------- Wider editor fields ----------
+  // ---------- Wider editor fields ---------- [feature: editor; needs CSS.editor]
   // Name boxes (blocks, characters, tracked items, triggers) sit in a fixed 250 px slot beside a half-width column of
   // buttons. Each is marked once: the box fills its row, the button column shrinks to its buttons, and the hint under
   // it keeps its own line. The Description and Updating Instructions boxes of a Modify tracked item details effect
@@ -809,6 +853,10 @@ const IW_EXPORTERS = {
     for (let s = item.previousElementSibling; s; s = s.previousElementSibling) { const t = s.textContent.trim(); if (t) return t; }
     return '';
   };
+  // markEditor marks each text box once (iwtk-seen), since it runs on every page change. A Name box is a text box whose
+  // nearest labelled item before it reads "Name:". From there it walks up to the column that holds the box (the first
+  // anvil-panel-col with siblings) and marks that column to grow and its siblings (the button column) to shrink. The
+  // second loop finds the resizable text boxes (.ps-etb-outer, IW's script editor field) by the label before them.
   function markEditor() {
     for (const input of $$('.flow-panel-item:not(.iwtk-seen) > input.anvil-text-box')) {
       const item = input.parentElement; item.classList.add('iwtk-seen');
@@ -825,7 +873,7 @@ const IW_EXPORTERS = {
     }
   }
 
-  // ---------- Drag to reorder ----------
+  // ---------- Drag to reorder ---------- [feature: reorder; needs CSS.reorder]
   // IW's editor moves a block, character, tracked item, trigger, effect or condition one place per click of its up or
   // down arrow, and redraws the whole list after each click. Each item gets a grip; dropping it elsewhere in the same
   // list presses that item's own arrow as many times as needed, so IW itself does the moving and keeps its data right.
@@ -834,6 +882,9 @@ const IW_EXPORTERS = {
   const ownArrow = (item, dir) => $$('button', item).find(b => isArrow(b, dir)); // an item's own arrows come before any nested item's
   // The list entry an arrow moves: the lowest ancestor with a sibling that has an arrow at the same depth, as entries
   // of one list share a template. (Depth matters: a tracked item's header sits beside its own list of fields.)
+  // itemOfArrow walks up from a down arrow, one level (d) at a time. At each level it asks whether a sibling holds a
+  // down arrow at the same depth below that sibling as this arrow is below the current element. If so, the current
+  // element and that sibling are two entries of one list, and the current element is this arrow's entry.
   const depthIn = (el, top) => { let d = 0; for (let x = el; x && x !== top; x = x.parentElement) d++; return d; };
   function itemOfArrow(btn) {
     for (let x = btn, d = 0; x.parentElement && x.parentElement !== document.body; x = x.parentElement, d++) {
@@ -843,7 +894,12 @@ const IW_EXPORTERS = {
     }
     return null;
   }
+  // drag: the drag in progress (entry, its list, grip, last pointer position). dropMark: the entry that shows the drop
+  // line. moving: true while moveTo() is pressing arrows, so a new drag can't start.
   let drag = null, dropMark = null, moving = false;
+  // markDrag gives each list entry a grip, once. It starts from each down arrow not yet seen, finds its entry, and
+  // keeps only entries whose own first down arrow is that one and which also have an up arrow (so a nested list's
+  // arrows don't give the outer entry a second grip).
   function markDrag() {
     for (const btn of $$('button:not(.iwtk-arrow-seen)')) {
       if (!isArrow(btn, 'down')) continue;
@@ -860,6 +916,8 @@ const IW_EXPORTERS = {
     }
   }
   // Pointer events rather than HTML drag and drop, so it works with a finger as well as a mouse.
+  // dragItemAt: the entry of this list under the point. Starting from whatever is under the pointer, it climbs from one
+  // marked entry to the next one out until it reaches an entry directly in the dragged one's list.
   const dragItemAt = (x, y, list) => {
     let el = document.elementFromPoint(x, y), it = el && el.closest('.iwtk-dragitem');
     while (it && it.parentElement !== list) it = it.parentElement && it.parentElement.closest('.iwtk-dragitem');
@@ -879,6 +937,8 @@ const IW_EXPORTERS = {
     const r = over.getBoundingClientRect();
     over.classList.add(y < r.top + r.height / 2 ? 'iwtk-drop-before' : 'iwtk-drop-after'); dropMark = over;
   }
+  // The listeners are on the document in the capture phase (the last argument, true), so they see the pointer before
+  // IW's own handlers, and they do nothing unless a drag started on a toolkit grip.
   document.addEventListener('pointerdown', e => {
     const grip = e.target.closest && e.target.closest('.iwtk-grip');
     if (!grip || e.button !== 0 || !on('reorder') || moving) return;
@@ -898,6 +958,8 @@ const IW_EXPORTERS = {
     const {item, list} = drag, mark = dropMark, after = !!mark && mark.classList.contains('iwtk-drop-after');
     item.classList.remove('iwtk-dragging'); document.documentElement.classList.remove('iwtk-grabbing'); clearMark(); drag = null;
     if (!drop || !mark) return;
+    // at is the gap the line marks (before or after the marked entry); to is the entry's index once it has left its
+    // old place, which is one less than the gap when the gap lies below it.
     const kids = [...list.children], from = kids.indexOf(item), at = kids.indexOf(mark) + (after ? 1 : 0), to = at > from ? at - 1 : at;
     if (from >= 0 && to !== from) moveTo(list, from, to);
   };
@@ -907,6 +969,8 @@ const IW_EXPORTERS = {
   // IW redraws the list after each click, sometimes at once and sometimes a moment later, and an old entry's arrows
   // still move the item it was drawn for. So the moving item is followed by its text: each click waits until the item
   // shows up one place further on before the next.
+  // sig: a fingerprint of an entry (its field values and the start of its text) to know it again after a redraw.
+  // until: checks test() every 40 ms and resolves true when it passes, or false after ms milliseconds.
   const sig = el => [...el.querySelectorAll('input, textarea')].map(i => i.value).join('|') + '|' + el.textContent.replace(/⠿/g, '').slice(0, 300);
   const until = (test, ms) => new Promise(done => {
     const t0 = Date.now(), tick = () => test() ? done(true) : Date.now() - t0 > ms ? done(false) : setTimeout(tick, 40);
@@ -931,16 +995,19 @@ const IW_EXPORTERS = {
     } finally { busy.remove(); moving = false; }
     if (note) alertBox(`Stopped after ${Math.abs(at - from)} of ${steps} moves: ${note}.`);
   }
+  // [shared within reorder] Also styled by CSS.reorder (.iwtk-busy).
   function alertBox(text) { // a short note at the bottom of the page (a real alert() would block the page)
     const n = document.createElement('div'); n.className = 'iwtk-busy'; n.style.pointerEvents = 'none'; n.innerHTML = '<div></div>'; n.firstChild.textContent = text;
     document.body.appendChild(n); setTimeout(() => n.remove(), 5000);
   }
 
-  // ---------- Record offered options ----------
+  // ---------- Record offered options ---------- [feature: options]
   // IW shows the offered options only while a turn waits for your action, and neither Export story nor the debug
   // export keeps them afterwards. Every 1.5 seconds this reads the turn heading and the option buttons, and stores
   // {world, character, turn, options} in this browser once the turn is idle. Read only: no clicks, no requests.
   const DB = 'iw-options-log', STORE = 'turns';
+  // IndexedDB helpers. openDb opens (or creates) the database. tx runs fn on the store in one transaction and resolves
+  // with the result of the request fn returned, once the transaction has finished (so a write is saved by then).
   const openDb = () => new Promise((res, rej) => {
     const r = indexedDB.open(DB, 1);
     r.onupgradeneeded = () => r.result.createObjectStore(STORE, {keyPath: 'key'});
@@ -951,18 +1018,25 @@ const IW_EXPORTERS = {
     list: () => tx('readonly', s => s.getAll()),
     clear: async () => { await tx('readwrite', s => s.clear()); lastOptions = ''; refreshPanel(); },
   };
+  // heading finds the one leaf element whose text ends ", turn N" and splits it into world, character and turn.
   function heading() { // "<world> - <character>, turn <n>"
     const h = $$('h1,h2,h3,h4,div,span').find(e => e.children.length === 0 && /,\s*turn\s+\d+\s*$/i.test(norm(e.textContent)) && visible(e));
     const m = h && norm(h.textContent).match(/^(.*?)\s*[-–—]\s*(.*?),\s*turn\s+(\d+)\s*$/i);
     return m ? {world: m[1], character: m[2], turn: +m[3]} : null;
   }
+  // offered: compareDocumentPosition(label) & FOLLOWING is true when the label comes after the button in the page,
+  // so these are buttons above the label. Option buttons are told from icon buttons by their text (12+ characters),
+  // dialogs are skipped, and the last six are kept.
   function offered() { // the option buttons sit above "Or type any action you want below"
     const label = $$('body *').find(e => e.children.length === 0 && /Or type any action you want below/i.test(e.textContent) && visible(e));
     if (!label) return null;
     return $$('button').filter(b => visible(b) && (b.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING) && norm(b.innerText).length >= 12 && !b.closest('[role=dialog],.modal'))
       .map(b => norm(b.innerText)).slice(-6);
   }
+  // lastOptions: what was stored last, so the same turn's options are not written again every 1.5 s.
   let lastOptions = '';
+  // A turn counts as waiting for the player when there is a heading, no Cancel turn button (IW shows it while
+  // generating) and a Take action button.
   async function recordOptions() {
     try {
       const h = heading();
@@ -974,6 +1048,7 @@ const IW_EXPORTERS = {
       refreshPanel();
     } catch (e) { console.warn('IW-Builder Toolkit, options:', e); }
   }
+  // Downloads by a temporary link to a Blob (no server, no extra permission).
   async function downloadOptions() {
     const all = await options.list();
     const a = document.createElement('a');
@@ -982,7 +1057,10 @@ const IW_EXPORTERS = {
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  // ---------- Panel ----------
+  // ---------- Panel ---------- [shared: the switches for every feature]
+  // The IW button and the panel above it, both with inline styles so they need no stylesheet. buildPanel runs once;
+  // refreshPanel redraws the panel's contents from scratch each time anything changes (cheap: a few dozen elements),
+  // and only while it is open, but always updates the button's count of recorded options.
   let panel, button;
   function buildPanel() {
     button = document.createElement('button');
@@ -1001,6 +1079,8 @@ const IW_EXPORTERS = {
     if (panel.style.display === 'none') return;
     panel.replaceChildren();
     const h = document.createElement('div'); h.textContent = 'IW-Builder Toolkit'; h.style.cssText = 'font-weight:600;margin-bottom:6px'; panel.append(h);
+    // Rows are drawn in FEATURES order, with a heading whenever the group changes. The Text size and Picture rows
+    // (sizeRows) go in when the Story Mode group ends, so they sit under its switches.
     let group = '';
     const sizeRows = () => {
       const row = (label, kids) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:6px;align-items:center;margin:5px 0 3px;flex-wrap:wrap'; const l = document.createElement('span'); l.textContent = label; l.style.minWidth = '74px'; r.append(l, ...kids); return r; };
@@ -1036,7 +1116,11 @@ const IW_EXPORTERS = {
     panel.append(exports, log);
   }
 
-  // ---------- Start ----------
+  // ---------- Start ---------- [shared: runs every feature]
+  // apply() runs after any switch or size change. applyStyles() also runs once right away (it adds nothing yet if
+  // <head> does not exist) and again once the page has loaded, with the panel. After that, features run from three
+  // places: the MutationObserver on any page change, at most once per animation frame (queued) (secrets, discord,
+  // editor, reorder); a 200 ms timer (follow, picture handle and height); a 1.5 s timer (options).
   function apply() {
     applyStyles(); refreshPanel();
     if (!on('reorder')) { // take the grips out again
@@ -1060,6 +1144,7 @@ const IW_EXPORTERS = {
     setInterval(() => { if (on('options')) recordOptions(); }, 1500);
   });
 
+  // The console interface (see README). IW_TOOLKIT_VERSION exists only in the built script; run from source it says 'source'.
   window.IWToolkit = {version: typeof IW_TOOLKIT_VERSION === 'string' ? IW_TOOLKIT_VERSION : 'source', features: Object.keys(FEATURES), on, set,
     debugExport: () => IW_EXPORTERS.debug(), costExport: () => IW_EXPORTERS.cost(), options};
 })();

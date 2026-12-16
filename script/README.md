@@ -21,7 +21,7 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 
 ## Files
 
-- `src/toolkit.js`: the features and the panel.
+- `src/toolkit.js`: the features and the panel. Its opening comment is a module map: which sections each feature needs and which parts are shared, for anyone taking one feature out to use on its own; each section heading names its feature(s).
 - `build.mjs`: writes `IW-Builder-Toolkit.user.js` from `src/toolkit.js` and the two exporters' readable sources (`debug/IW-Debug-Exporter-bookmarklet.js`, `cost/IW-Cost-Exporter-bookmarklet.js`), so the bookmarklets and the userscript run the same code. `node script/build.mjs` from the repo root; no dependencies. The `Build userscript` workflow runs it when any source changes and commits the result.
 - `IW-Builder-Toolkit.user.js`: the built script (do not edit). Its `@version` is `VERSION` in `build.mjs`, set by hand: raise it with any change users should get, since Tampermonkey's update check (`@updateURL`) installs only a higher version. The `// Updated:` line under the header is the UTC time of the newest commit that touched a source.
 - `index.html`: the install page.
