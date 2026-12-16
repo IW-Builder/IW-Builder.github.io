@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.3.0
-// @description  Infinite Worlds reading tweaks (picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
+// @version      1.4.0
+// @description  Infinite Worlds reading tweaks (optional light mode, picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
 // @author       UhhWeForgotDre
 // @license      MIT
 // @match        https://infiniteworlds.app/*
@@ -44,7 +44,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.3.0';
+const IW_TOOLKIT_VERSION = '1.4.0';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
@@ -603,6 +603,7 @@ const IW_EXPORTERS = {
 
   // ---------- Settings ----------
   const FEATURES = {
+    light: {label: 'Light mode', help: 'Shows IW light instead of dark, on every page (story, menus, editor); pictures and videos keep their real colors. Off by default', group: 'Story Mode', on: false},
     layout: {label: 'Reading layout', help: 'Pictures and videos fit the window below the top bar (drag the corner at the bottom right of a picture to make it smaller); wider page and dialogs; wider Illustration details', group: 'Story Mode', on: true},
     follow: {label: 'Picture follows the text', help: 'The turn\'s picture or video moves down beside the text as you scroll', group: 'Story Mode', on: true},
     keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', group: 'Story Mode', on: true},
@@ -625,6 +626,11 @@ const IW_EXPORTERS = {
 
   // ---------- Styles ----------
   const CSS = {
+    // Light mode turns the whole page's colors around (dark becomes light, hues kept), then turns pictures, videos and
+    // inline background pictures back, so it needs none of IW's class names and works on any of its interfaces.
+    light: `
+      html { filter: invert(1) hue-rotate(180deg); background: #000; }
+      img, video, canvas, iframe, [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }`,
     layout: `
       .anvil-panel-section .has-components .anvil-spacing-above-small[style="min-height: 20px; text-align: center; overflow: clip; position: relative;"] > img {
         transition: margin-top 0.2s ease-out; width: auto !important; max-height: var(--iwtk-pic-max) !important; }
