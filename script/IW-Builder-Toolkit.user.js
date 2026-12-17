@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.4.1
+// @version      1.4.2
 // @description  Infinite Worlds reading tweaks (optional light mode, picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
 // @author       UhhWeForgotDre
 // @license      MIT
@@ -44,7 +44,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.4.1';
+const IW_TOOLKIT_VERSION = '1.4.2';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
@@ -638,11 +638,19 @@ const IW_EXPORTERS = {
   // One stylesheet per feature, keyed by the feature's name. applyStyles() adds a feature's <style> element while it is
   // on and removes it when it is off, so switching a feature off leaves no trace of its CSS.
   const CSS = {
-    // Light mode turns the whole page's colors around (dark becomes light, hues kept), then turns pictures, videos and
-    // inline background pictures back, so it needs none of IW's class names and works on any of its interfaces.
+    // [feature: light] Light mode turns the whole page's colors around (dark becomes light, hues kept), then turns
+    // pictures, videos and inline background pictures back, so the core needs none of IW's class names and works on
+    // any of its interfaces. The next two rules are for IW's current (sg-*) pages: the first drops the decorative
+    // background (the blue/pink glow, which would invert into odd colors) from the page and its containers
+    // (not !important, so an inline background picture still wins); the second clears the page's own background and
+    // glow. The last rule fixes world cards: IW sets its own filter (brightness) on a card's picture on hover, which
+    // replaces ours and shows the picture as a negative, so it repeats IW's brightness with our invert added.
     light: `
       html { filter: invert(1) hue-rotate(180deg); background: #000; }
-      img, video, canvas, iframe, [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }`,
+      img, video, canvas, iframe, [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }
+      body, .anvil-container { background-image: none; }
+      body:has(.sg-page), .sg-page, .anvil-role-sg-page { background-color: transparent !important; background-image: none !important; }
+      .sg-world-card:hover .sg-world-art img { filter: brightness(1.06) invert(1) hue-rotate(180deg) !important; }`,
     // [feature: layout] The first selector finds the turn's picture by the exact inline style IW gives its holder
     // (kept from HiEv's script); if IW changes that style string, this rule stops matching. --iwtk-pic-max comes from
     // sizeVars(). The .iwtk-pic-handle rules style the resize corner from placeHandle(). The last three rules widen the
