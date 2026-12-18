@@ -7,12 +7,11 @@
 | World stats | [stats/](../stats/) | Charts from a world's World Stats CSV |
 | Playthrough stats | [playthrough/](../playthrough/) | One playthrough's cost and pace from the credit activity export |
 | World checker | [checker/](../checker/) | Browser validator, built by `tools/build_distribution.py` |
-| Review Circle worlds | [review-circle-6/](../review-circle-6/) | Current Review Circle round (built by IW-Data `tools/review-circle`) |
 | IW-Builder Toolkit | [script/](../script/) | Userscript; built by the Build userscript workflow |
 | Cost Exporter | [cost/](../cost/) | Bookmarklet |
 | Debug Exporter | [debug/](../debug/) | Bookmarklet; built by the Build debug exporter workflow |
 | IW Harness | [harness/](../harness/) | Page helper for testing agents |
 
-When a tool is added, moved or renamed (for example a new Review Circle round), update `index.html` here by hand. The kit builder doesn't touch this folder.
+When a tool is added, moved or renamed, update `index.html` here by hand. The kit builder doesn't touch this folder.
 
 [Back to the main guide](https://iw-builder.github.io/guide/)
