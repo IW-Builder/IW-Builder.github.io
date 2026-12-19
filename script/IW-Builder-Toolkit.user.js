@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.4.2
+// @version      1.5.0
 // @description  Infinite Worlds reading tweaks (optional light mode, picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
 // @author       UhhWeForgotDre
 // @license      MIT
@@ -14,7 +14,7 @@
 // @updateURL    https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // @downloadURL  https://iw-builder.github.io/script/IW-Builder-Toolkit.user.js
 // ==/UserScript==
-// Updated: 2026-12-17 18:38 UTC
+// Updated: 2026-12-19 04:43 UTC
 
 /* Built by script/build.mjs from script/src/toolkit.js, debug/IW-Debug-Exporter-bookmarklet.js and
  * cost/IW-Cost-Exporter-bookmarklet.js (https://iw-builder.github.io/script/). Edit those, not this file.
@@ -44,7 +44,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.4.2';
+const IW_TOOLKIT_VERSION = '1.5.0';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
@@ -613,6 +613,7 @@ const IW_EXPORTERS = {
     layout: {label: 'Reading layout', help: 'Pictures and videos fit the window below the top bar (drag the corner at the bottom right of a picture to make it smaller); wider page and dialogs; wider Illustration details', group: 'Story Mode', on: true},
     follow: {label: 'Picture follows the text', help: 'The turn\'s picture or video moves down beside the text as you scroll', group: 'Story Mode', on: true},
     keys: {label: 'Keyboard shortcuts', help: '1-3 pick an option, 4 action box, 5 AI box, a/s previous/next image, e image instructions, g generate images, arrows page Community Worlds, Esc closes a one-button dialog or leaves a text box', group: 'Story Mode', on: true},
+    enter: {label: 'Enter to submit', help: 'On: Enter takes the turn from both the action box and the storyteller box (Shift+Enter for a new line). Off: Enter is a new line in both, and only the Take action button sends', group: 'Story Mode', on: true},
     secrets: {label: 'Always show secret info', help: 'Presses Reveal secret information on each turn (Storyteller mode)', group: 'Story Mode', on: true},
     discord: {label: 'Close the Discord popup', help: 'Closes IW\'s invitation to its Discord server', group: 'Story Mode', on: true},
     options: {label: 'Record offered options', help: 'Keeps the options each turn offered, which no export keeps; download them from this panel', group: 'Story Mode', on: true},
@@ -750,6 +751,32 @@ const IW_EXPORTERS = {
       case 'Escape': { const b = $$('.modal-content button').filter(visible); if (b.length === 1) b[0].click(); break; }
     }
   });
+
+  // ---------- Enter to submit ---------- [feature: enter]
+  // IW's own Enter handling differs by box: Enter takes the turn from the action box ("Or type any action you want
+  // below") but is a new line in the storyteller box ("and/or tell the AI what should happen next"); both are sent by
+  // the one Take action button. This makes the two boxes alike. Switched on, Enter (without Shift) in either box
+  // presses Take action; switched off, Enter is a new line in both. Either way IW's own handler is kept from seeing the
+  // key, so it can't send a second time or send when it should not. It is not known whether IW listens on keydown,
+  // keypress or keyup, so all three are caught. The listeners are on window in the capture phase, which runs before
+  // any listener on the box itself; stopping the event there keeps it from IW, while leaving out preventDefault
+  // lets the browser still type the new line.
+  const takeAction = () => $$('button').find(b => visible(b) && /^Take action$/i.test(norm(b.innerText)));
+  function turnBox(el) { // el is one of the two boxes of a turn: a textarea after the action label, outside dialogs
+    if (!el || el.tagName !== 'TEXTAREA' || el.closest('[role=dialog],.modal')) return false;
+    const label = $$('body *').find(e => e.children.length === 0 && /Or type any action you want below/i.test(e.textContent) && visible(e));
+    return !!label && !!(label.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !!takeAction();
+  }
+  // These run whether the switch is on or off: off is a behavior too (Enter is a new line in both boxes).
+  for (const type of ['keydown', 'keypress', 'keyup']) {
+    window.addEventListener(type, e => {
+      if (e.key !== 'Enter' || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || !turnBox(e.target)) return;
+      e.stopImmediatePropagation(); // IW never sees Enter in these boxes
+      if (!on('enter') || e.shiftKey) return; // a new line: the browser's default
+      e.preventDefault(); // no new line; press Take action once, on keydown
+      if (type === 'keydown') { const b = takeAction(); if (b && !b.disabled) b.click(); }
+    }, true);
+  }
 
   // ---------- Picture follows the text ---------- [feature: follow]
   // Moves the turn's picture (and video) down as you scroll, without pushing the page footer down.

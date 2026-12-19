@@ -9,6 +9,7 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 | Text size | Panel row under Story Mode: **Normal** (IW's 16 px), **Large** (18 px) or **Larger** (20 px) for the story text, the action you took and the option buttons; kept in this browser |
 | Picture follows the text | Moves the picture (and video) down beside the text as you scroll, held back where it would push the footer down |
 | Keyboard shortcuts | `1`-`3` options, `4` action box, `5` AI box, `a`/`s` previous/next image, `e` image instructions, `g` generate images, arrows page Community Worlds, `Esc` closes a one-button dialog or leaves a text box; ignored while typing or with Ctrl, Alt or Cmd |
+| Enter to submit | On (the default): Enter in the action box or the storyteller box presses **Take action**; Shift+Enter is a new line. Off: Enter is a new line in both boxes, and only the button sends. Either way IW's own Enter handling (which sent only from the action box) is kept from seeing the key |
 | Always show secret info | Presses Reveal secret information (Storyteller mode) whenever it appears |
 | Close the Discord popup | Presses the close button of IW's Discord invitation |
 | Record offered options | Every 1.5 s, once a turn waits for your action, stores `{key, world, character, turn, options, seenAt}` in IndexedDB `iw-options-log` (store `turns`, key `world|character|turn`). Read only. The panel's **Options (n)** downloads them as JSON |
