@@ -18,7 +18,8 @@
 //
 //   Features (sections to take, beyond the core):
 //     - IW's connection (watchSocket): standalone. Only the debug exporter uses what it finds (window.__iwSocket).
-//     - light: CSS.light only. Pure CSS: paste it into a <style> element and you are done.
+//     - light: CSS.light, plus "Emoji in light mode" (markEmoji), run by the MutationObserver and by apply() when
+//       switched on. CSS.light alone works; without markEmoji only the emoji colors come out inverted.
 //     - layout: CSS.layout, plus "Text size and picture size" (sizeVars sets the --iwtk-pic-max that CSS.layout reads)
 //       and "Picture size handle" (placeHandle, run by the 200 ms timer). Text size shares that section but works
 //       without layout. The handle calls refreshPanel() and savePrefs().
@@ -103,14 +104,16 @@
     // any of its interfaces. The next two rules are for IW's current (sg-*) pages: the first drops the decorative
     // background (the blue/pink glow, which would invert into odd colors) from the page and its containers
     // (not !important, so an inline background picture still wins); the second clears the page's own background and
-    // glow. The last rule fixes world cards: IW sets its own filter (brightness) on a card's picture on hover, which
+    // glow. The world-card rule fixes world cards: IW sets its own filter (brightness) on a card's picture on hover, which
     // replaces ours and shows the picture as a negative, so it repeats IW's brightness with our invert added.
+    // .iwtk-emoji turns color emoji back; markEmoji() (below) wraps them in that class.
     light: `
       html { filter: invert(1) hue-rotate(180deg); background: #000; }
       img, video, canvas, iframe, [style*="background-image"] { filter: invert(1) hue-rotate(180deg); }
       body, .anvil-container { background-image: none; }
       body:has(.sg-page), .sg-page, .anvil-role-sg-page { background-color: transparent !important; background-image: none !important; }
-      .sg-world-card:hover .sg-world-art img { filter: brightness(1.06) invert(1) hue-rotate(180deg) !important; }`,
+      .sg-world-card:hover .sg-world-art img { filter: brightness(1.06) invert(1) hue-rotate(180deg) !important; }
+      .iwtk-emoji { filter: invert(1) hue-rotate(180deg); }`,
     // [feature: layout] The first selector finds the turn's picture by the exact inline style IW gives its holder
     // (kept from HiEv's script); if IW changes that style string, this rule stops matching. --iwtk-pic-max comes from
     // sizeVars(). The .iwtk-pic-handle rules style the resize corner from placeHandle(). The last three rules widen the
@@ -184,6 +187,42 @@
     styles.text.textContent = px ? `.anvil-role-full-height-form .anvil-rich-text, .anvil-role-full-height-form .anvil-role-secondary-text,
       .anvil-role-full-height-form .anvil-role-option-button { font-size: ${px}px !important; }` : '';
     sizeVars();
+  }
+
+  // ---------- Emoji in light mode ---------- [feature: light]
+  // A filter applies to whole elements, not to single letters, so the page's invert would leave color emoji inverted
+  // (a yellow face turns dark olive). markEmoji wraps each run of color emoji in a <span class="iwtk-emoji">, which
+  // CSS.light turns back. Only emoji drawn in color are matched (Emoji_Presentation, or any pictograph followed by
+  // the emoji selector FE0F), with flags (two regional letters), skin tones and joined sequences (ZWJ) kept in one run; plain symbols such as © or
+  // ™ are drawn in the text's color, so they must stay inverted with it. Text boxes and editable areas can't hold
+  // markup, so emoji typed there stay inverted. The spans are left in place when light mode is switched off; without
+  // CSS.light they do nothing. markEmoji(root) looks at the text under root; the MutationObserver at the bottom passes
+  // it each node that was added or whose text changed.
+  const EMOJI = /(?:\p{Regional_Indicator}{2}|\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:[\u{1F3FB}-\u{1F3FF}]|\uFE0F|\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F?))*/gu;
+  const NO_EMOJI_WRAP = 'script,style,textarea,input,select,option,[contenteditable],.iwtk-emoji';
+  function markEmoji(root) {
+    if (!root) return;
+    const texts = [];
+    if (root.nodeType === Node.TEXT_NODE) texts.push(root);
+    else if (root.nodeType === Node.ELEMENT_NODE) {
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let t; (t = walk.nextNode());) texts.push(t);
+    }
+    for (const t of texts) {
+      const parent = t.parentElement;
+      EMOJI.lastIndex = 0; // a global regex keeps its place between calls (test, then matchAll) so start it over each time
+      const found = EMOJI.test(t.nodeValue); EMOJI.lastIndex = 0;
+      if (!parent || !found || parent.closest(NO_EMOJI_WRAP)) continue;
+      const frag = document.createDocumentFragment(), text = t.nodeValue;
+      let last = 0;
+      for (const m of text.matchAll(EMOJI)) {
+        if (m.index > last) frag.append(text.slice(last, m.index));
+        const span = document.createElement('span'); span.className = 'iwtk-emoji'; span.textContent = m[0]; frag.append(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.append(text.slice(last));
+      t.replaceWith(frag);
+    }
   }
 
   // ---------- Keyboard shortcuts ---------- [feature: keys]
@@ -622,15 +661,26 @@
       $$('.iwtk-dragitem').forEach(x => x.classList.remove('iwtk-dragitem'));
       $$('.iwtk-arrow-seen').forEach(b => b.classList.remove('iwtk-arrow-seen'));
     } else if (document.body) markDrag();
+    if (on('light') && document.body) markEmoji(document.body);
   }
   applyStyles();
   ready(() => {
-    watchSocket(); applyStyles(); buildPanel(); refreshPanel();
+    watchSocket(); applyStyles(); buildPanel(); refreshPanel(); if (on('light')) markEmoji(document.body);
     let queued = false;
-    new MutationObserver(() => {
+    // changed: nodes added, or text nodes whose text changed, since the last frame, for markEmoji (light mode only).
+    let changed = new Set();
+    new MutationObserver(records => {
+      if (on('light')) for (const r of records) {
+        if (r.type === 'characterData') changed.add(r.target);
+        else for (const n of r.addedNodes) changed.add(n);
+      }
       if (queued) return; queued = true;
-      requestAnimationFrame(() => { queued = false; if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); if (on('editor')) markEditor(); if (on('reorder')) markDrag(); });
-    }).observe(document.body, {childList: true, subtree: true});
+      requestAnimationFrame(() => {
+        queued = false;
+        if (on('light')) { const nodes = changed; changed = new Set(); for (const n of nodes) if (n.isConnected) markEmoji(n); }
+        if (on('secrets')) revealSecrets(); if (on('discord')) closeDiscord(); if (on('editor')) markEditor(); if (on('reorder')) markDrag();
+      });
+    }).observe(document.body, {childList: true, subtree: true, characterData: true});
     setInterval(() => {
       if (on('follow')) try { follow(); } catch { /* the page is between views */ }
       try { sizeVars(); placeHandle(); } catch { /* the page is between views */ }
