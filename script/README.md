@@ -35,4 +35,4 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 
 ## Credits and licence
 
-MIT License (the repository's). The reading layout, picture positioning, keyboard shortcuts and Discord-popup closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License; his copyright notice is kept in the built script). Always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug.
+MIT License (the repository's). The reading layout, picture positioning, keyboard shortcuts and Discord-popup closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License; his copyright notice is kept in the built script). Always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug. The Light, Dim and High Contrast display modes are by ReggieDeane.

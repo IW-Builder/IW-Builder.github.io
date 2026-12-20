@@ -101,7 +101,7 @@
   // ---------- Styles ---------- [shared: light, layout, editor, reorder; text size]
   // One stylesheet per feature, keyed by the feature's name. applyStyles() adds a feature's <style> element while it is
   // on and removes it when it is off, so switching a feature off leaves no trace of its CSS.
-  // Each Override Display Mode is a set of html vars. CSS.light is the shared sheet that reads those vars.
+  // Light, Dim and High Contrast are by ReggieDeane. Each Override Display Mode is a set of html vars. CSS.light is the shared sheet that reads those vars.
   const OVERRIDE_MODES = {
     Light: `
 html {

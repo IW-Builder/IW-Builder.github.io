@@ -21,7 +21,8 @@
  *
  * Credits: the reading layout, picture positioning, keyboard shortcuts and Discord-popup closer are adapted
  * from "Infinite Worlds tweaks" by HiEv (MIT License, below). Always showing secret info and the wider page
- * and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug.
+ * and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug. The Light, Dim and High Contrast display
+ * modes are by ReggieDeane.
  *
  * MIT License
  *
@@ -638,7 +639,7 @@ const IW_EXPORTERS = {
   // ---------- Styles ---------- [shared: light, layout, editor, reorder; text size]
   // One stylesheet per feature, keyed by the feature's name. applyStyles() adds a feature's <style> element while it is
   // on and removes it when it is off, so switching a feature off leaves no trace of its CSS.
-  // Each Override Display Mode is a set of html vars. CSS.light is the shared sheet that reads those vars.
+  // Light, Dim and High Contrast are by ReggieDeane. Each Override Display Mode is a set of html vars. CSS.light is the shared sheet that reads those vars.
   const OVERRIDE_MODES = {
     Light: `
 html {
