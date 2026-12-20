@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         IW-Builder Toolkit
 // @namespace    https://iw-builder.github.io/
-// @version      1.6.0
+// @version      1.6.1
 // @description  Infinite Worlds reading tweaks (optional display modes: Light, Dim, High Contrast, Inverted; picture beside the text, wider page, keyboard shortcuts, secret info always shown, Discord popup closed), a recorder for each turn's offered options, and the IW-Builder debug and cost exporters. Every feature can be switched off from the IW button. Reading tweaks adapted from "Infinite Worlds tweaks" by HiEv and "Thug's IW Display Tweaks" by Thug.
 // @author       UhhWeForgotDre
 // @license      MIT
@@ -45,7 +45,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-const IW_TOOLKIT_VERSION = '1.6.0';
+const IW_TOOLKIT_VERSION = '1.6.1';
 // The exporters, each started from the toolkit panel. Their sources are the bookmarklets' (debug/, cost/).
 const IW_EXPORTERS = {
   debug: () => {
@@ -680,6 +680,8 @@ html {
   --active-overlay: rgba(79, 55, 139, 0.14) !important;
   --selected-bg: #e4d6f4 !important;
   --selected-bar: #cbb6e6 !important;
+  --iwtk-selection-bg: #b9a3d6 !important;
+  --iwtk-selection-text: #1f1830 !important;
   --focus-ring: #6b4aa8 !important;
 
   /* Accents kept, darkened for a light ground */
@@ -799,6 +801,8 @@ html {
   --active-overlay: rgba(234, 217, 255, 0.16) !important;
   --selected-bg: #5a4d6c !important;
   --selected-bar: #6a5b7e !important;
+  --iwtk-selection-bg: #8f82a8 !important;
+  --iwtk-selection-text: #ffffff !important;
   --focus-ring: #e4ccff !important;
 
   --gold-text: #f0d48a !important;
@@ -914,6 +918,9 @@ html {
   --active-overlay: #d0d0d0 !important;
   --selected-bg: #e6e6e6 !important;
   --selected-bar: #d0d0d0 !important;
+  --iwtk-selection-bg: #000000 !important;
+  --iwtk-selection-text: #ffffff !important;
+  --iwtk-cm-selection-bg: #000000 !important;
   --focus-ring: #000000 !important;
 
   --gold-text: #5a4300 !important;
@@ -1775,10 +1782,15 @@ select option {
 }
 
 .ps-etb-row.ps-etb-row .cm-editor,
-.cm-editor,
-.cm-content {
+.cm-editor {
   color: var(--body-text-color) !important;
   background-color: var(--input-bg) !important;
+}
+/* CodeMirror paints selection on a layer behind the text. An opaque
+   .cm-content fill covers that layer, so the highlight disappears. */
+.cm-content {
+  color: var(--body-text-color) !important;
+  background-color: transparent !important;
 }
 
 .cm-gutters {
@@ -3880,6 +3892,52 @@ html:has(.app) .chat-send-btn .btn-cost {
     if (!styles.text) { styles.text = document.createElement('style'); root.appendChild(styles.text); }
     styles.text.textContent = px ? `.anvil-role-full-height-form .anvil-rich-text, .anvil-role-full-height-form .anvil-role-secondary-text,
       .anvil-role-full-height-form .anvil-role-option-button { font-size: ${px}px !important; }` : '';
+    // [shared: always on, light mode or not; by ReggieDeane] Selection colors in text fields and code editors.
+    // Edit-page TextAreas sit on pages that load CodeMirror. Its
+    // `.cm-line::selection { background-color: transparent !important }` rule
+    // also clears the highlight in ordinary inputs and textareas. Turn-page
+    // boxes never load that sheet, so their selection stays visible.
+    // CodeMirror editors draw their own highlight on .cm-selectionBackground;
+    // the stock #404040 mark is faint on the dark field, and override modes
+    // hide it unless .cm-content stays transparent. High Contrast also
+    // recolors the selected editor text to white so it matches the fields.
+    // Keep this sheet last, and keep ::-moz-selection in its own rule:
+    // Chrome drops a whole selector list that includes an unknown pseudo.
+    if (!styles.selection) { styles.selection = document.createElement('style'); }
+    root.appendChild(styles.selection);
+    styles.selection.textContent = `
+textarea::selection,
+input::selection {
+  background-color: var(--iwtk-selection-bg, #6e6288) !important;
+  color: var(--iwtk-selection-text, #ffffff) !important;
+}
+textarea::-moz-selection,
+input::-moz-selection {
+  background-color: var(--iwtk-selection-bg, #6e6288) !important;
+  color: var(--iwtk-selection-text, #ffffff) !important;
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background-color: var(--iwtk-cm-selection-bg, var(--iwtk-selection-bg, #6e6288)) !important;
+}
+.cm-content {
+  background-color: transparent !important;
+}` + (on('light') && overrideMode() === 'High Contrast' ? `
+.cm-editor .cm-line::selection,
+.cm-editor .cm-line ::selection,
+.cm-editor .cm-content::selection,
+.cm-editor .cm-content ::selection {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.cm-editor .cm-line::-moz-selection,
+.cm-editor .cm-line ::-moz-selection,
+.cm-editor .cm-content::-moz-selection,
+.cm-editor .cm-content ::-moz-selection {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}` : '');
     sizeVars();
   }
 
