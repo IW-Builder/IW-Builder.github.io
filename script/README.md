@@ -4,7 +4,7 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 
 | Feature | What it does |
 | --- | --- |
-| Light mode | Off by default. Shows IW light instead of dark on every page: the page's colors are inverted (hues kept) and pictures, videos and inline background pictures are inverted back, so it works the same on the standard interface, the beta address and the old interface. On IW's current pages it also drops the decorative background glow and keeps world-card pictures from turning negative on hover. Color emoji in the page's text are wrapped in a span that is inverted back (emoji typed into text boxes stay inverted) |
+| Override Display Mode | Off by default. Replaces IW's colors on every page with the mode picked under the switch: **Light**, **Dim** or **High Contrast**, each a set of color variables read by one themed stylesheet that restyles IW's own classes (Anvil hashes its color variables per page load, so they can't be set directly); pictures and videos keep their real colors. **Inverted** is the earlier light mode (the whole page inverted with hues kept, pictures, videos and color emoji turned back), kept for pages the themes don't cover yet and for the old interface |
 | Reading layout | The turn's picture and video fit the window below IW's top bar (measured, so the bottom is never cut off); drag the corner at the bottom right of the picture up to make it smaller (down to 30% of the window, kept in this browser; double-click the corner or press **Full size** in the panel for full size); wider page (2000 px), dialogs (90%) and Illustration details |
 | Text size | Panel row under Story Mode: **Normal** (IW's 16 px), **Large** (18 px) or **Larger** (20 px) for the story text, the action you took and the option buttons; kept in this browser |
 | Picture follows the text | Moves the picture (and video) down beside the text as you scroll, held back where it would push the footer down |
@@ -35,4 +35,4 @@ One userscript for Infinite Worlds (infiniteworlds.app and IW's opt-in beta inte
 
 ## Credits and licence
 
-MIT License (the repository's). The reading layout, picture positioning, keyboard shortcuts and Discord-popup closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License; his copyright notice is kept in the built script). Always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug.
+MIT License (the repository's). The reading layout, picture positioning, keyboard shortcuts and Discord-popup closer are adapted from "Infinite Worlds tweaks" by HiEv (MIT License; his copyright notice is kept in the built script). Always showing secret info and the wider page and dialogs are reimplemented from "Thug's IW Display Tweaks" by Thug. The Light, Dim and High Contrast display modes are by ReggieDeane.
