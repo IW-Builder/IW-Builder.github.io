@@ -5,6 +5,7 @@ permalink: /guide/
 # Infinite Worlds Authoring Kit
 
 Send AI a link and your idea, get a completely built IW world back! It selects suitable features, no need to understand IW mechanics. Experienced authors can edit, review, debug or discuss worlds. An independent, user developed, unaffiliated resource. [Browse all files](https://github.com/IW-Builder/IW-Builder.github.io).
+[User tools for IW](extras/) Viewing and editing tweaks, stats, exporters, and more.
 
 ## Start here
 
