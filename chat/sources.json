@@ -24,7 +24,7 @@
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "6ea8196d68aaff22ead615436596887adf59f1e4bdbd27b3e2339df3ef2a2322"
+    "sha256": "5b2491068f983c584edbd0daca072593b0b7a1cf6dbad254d92e78559c3f8539"
   },
   "IW-Reference-1.txt": {
     "sourceFiles": [
@@ -36,7 +36,7 @@
       "reference/Trigger-Catalog.md",
       "reference/Portable-Banks.md"
     ],
-    "sha256": "86a4cf1d3212272744fd50569c361ce303b700b9b8e76222b22367cc0d56abd5"
+    "sha256": "0cbf7712f698aa61cc9b3921b12d094b21d16b4819cb048fdfa99530480a2f72"
   },
   "IW-Reference-2.txt": {
     "sourceFiles": [
@@ -46,13 +46,13 @@
       "reference/Runtime.md",
       "reference/Characters.md"
     ],
-    "sha256": "8b516dcfd9bbb3161b565fa6d3c5e4deecc457ae2307556224a9e7e3f5c530a3"
+    "sha256": "db91ae09e7c0a97e0103ce17137d4f0e09b931077b9fb7a2119265690337c1d8"
   },
   "IW-Reference-3.txt": {
     "sourceFiles": [
       "reference/Recipes.md"
     ],
-    "sha256": "0e277832018a957062692f9902e5b8bd6f3ecd342fdb3de99b8dad2b8dbd05bf"
+    "sha256": "5da24f9f34558c0faebd515cc2dd93ec5b65aa2f5494ee6b6fdc88c85bede0d3"
   },
   "IW-Reference-4.txt": {
     "sourceFiles": [
@@ -60,23 +60,23 @@
       "reference/Editor-UI.md",
       "reference/Cost.md"
     ],
-    "sha256": "b623315b65525badf9bec1f28bc60747b41adb9cd7356530fe1fc1fd66b5a50e"
+    "sha256": "68027774f05965a8df1442fca4417968231d3395968e131ba2712c9193667b6f"
   },
   "IW-Reference-5.txt": {
     "sourceFiles": [
       "reference/Verified-Behavior.md",
       "examples/Payloads.md",
-      "examples/index.json",
-      "reference/Current-AI-Profiles.json"
+      "examples/index.json"
     ],
-    "sha256": "494d9799813f342477d6cbbb0653c03373287b26bc2c8a5b24cc56950425d171"
+    "sha256": "d5c347ab2c5370377fc72479729bf16e6db2f8008d7925114310eb8f20c4be4c"
   },
   "IW-Reference-6.txt": {
     "sourceFiles": [
+      "reference/Current-AI-Profiles.json",
       "reference/Images-and-Models.md",
       "reference/Default-Evaluation.txt"
     ],
-    "sha256": "63a886d9558678f4e3cea76a8347fee048a833aba25c5f860af6173367357066"
+    "sha256": "049a67859696da4d431d5763ab1dc669b80d56985318d1aaa286d284df2703f0"
   },
   "IW-Mechanics-Examples.txt": {
     "sourceFiles": [
@@ -96,7 +96,7 @@
       "examples/recipe-on-demand-generation.json",
       "examples/showcase-glass-ledger.json"
     ],
-    "sha256": "d1a98ad9df402fd0cb1903edc55c16746a98d7e377682c3f73c9f55e5ad91036"
+    "sha256": "3b4b89668c74b4105834c3a24b7ee7a14bdf7ce66d4abad2ce104598026b9810"
   },
   "IW-Narrative-Examples.txt": {
     "sourceFiles": [
@@ -106,19 +106,19 @@
       "examples/narrative-seven-nights.json",
       "examples/narrative-velvet-wager.json"
     ],
-    "sha256": "2004c133aa42662594d372d242374b7f45949464445f09108dcefc8ba2a55e0a"
+    "sha256": "0778e034fd25f76d4dcc3e29d0d1fad9b307ba1c125a6a7f88efd2425228c53a"
   },
   "IW-Sample-Blocks.txt": {
     "sourceFiles": [
       "library/Sample-Blocks.json"
     ],
-    "sha256": "861495d39f3ee16e9aca2cc680461a2bfa463b6a4c45dd4209cd95ccd10dfd7f"
+    "sha256": "7c8b7806667aac589cafdda1aeee4f46fb7dce8a6e1d5d77a70742b64549ce11"
   },
   "IW-Storymaster.txt": {
     "sourceFiles": [
       "library/Storymaster-Suite.json"
     ],
-    "sha256": "f56d35c31b10fa8f3d13081e3927a14ac8452f9ee859854f586b239bffff0f26"
+    "sha256": "1477650d458d1e7cdc181721ddcda17395acdf0b67061af37db5a795532c7e49"
   },
   "IW-Tools.txt": {
     "sourceFiles": [
@@ -131,6 +131,6 @@
       "tools/story_export.py",
       "tools/plot_compile.py"
     ],
-    "sha256": "b9b9e7ab921858659f92d200b7ddd74b7e36c6d346fdbf6e5bae56d300dffefb"
+    "sha256": "70aedbd2706c78a0a45976f61c879bcd749d56fb4284fe47f1b265d73a06ee1f"
   }
 }
