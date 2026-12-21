@@ -388,7 +388,7 @@
             "triggerConditions": [
                 {
                     "id": "QU102e963c0",
-                    "data": "$game.ai_model = \"Dolphin\"",
+                    "data": "$game.ai_model = \"Dolphin\" or $game.ai_model = \"Dolphin-Thinking\"",
                     "type": "triggerOnPawScript",
                     "category": "condition"
                 }
@@ -411,7 +411,7 @@
             "triggerConditions": [
                 {
                     "id": "QU73e4faac0",
-                    "data": "$game.ai_model = \"Puma\"",
+                    "data": "$game.ai_model = \"Puma\" or $game.ai_model = \"Puma-Thinking\"",
                     "type": "triggerOnPawScript",
                     "category": "condition"
                 }
@@ -618,7 +618,7 @@
             "triggerConditions": [
                 {
                     "id": "QU519cfd6c0",
-                    "data": "$game.ai_model != \"Dolphin\" and $game.ai_model != \"Puma\" and $game.ai_model != \"Lynx\" and $game.ai_model != \"Lynx-Thinking\" and $game.ai_model != \"Caracal-2\" and $game.ai_model != \"Grimalkin\" and $game.ai_model != \"Smilodon\" and $game.ai_model != \"Smilodon-Thinking\" and $game.ai_model != \"Massivecat\" and $game.ai_model != \"Massivecat-Thinking\" and $game.ai_model != \"Leopard\" and $game.ai_model != \"Leopard-2\" and $game.ai_model != \"Wampus\" and $game.ai_model != \"Smilodon-2 (experimental)\" and $game.ai_model != \"Smilodon-2 Thinking (experimental)\"",
+                    "data": "$game.ai_model != \"Dolphin\" and $game.ai_model != \"Dolphin-Thinking\" and $game.ai_model != \"Puma\" and $game.ai_model != \"Puma-Thinking\" and $game.ai_model != \"Lynx\" and $game.ai_model != \"Lynx-Thinking\" and $game.ai_model != \"Caracal-2\" and $game.ai_model != \"Grimalkin\" and $game.ai_model != \"Smilodon\" and $game.ai_model != \"Smilodon-Thinking\" and $game.ai_model != \"Massivecat\" and $game.ai_model != \"Massivecat-Thinking\" and $game.ai_model != \"Leopard\" and $game.ai_model != \"Leopard-2\" and $game.ai_model != \"Wampus\" and $game.ai_model != \"Smilodon-2 (experimental)\" and $game.ai_model != \"Smilodon-2 Thinking (experimental)\"",
                     "type": "triggerOnPawScript",
                     "category": "condition"
                 }
@@ -710,6 +710,6 @@
         }
     ],
     "autoAdvanceVersion": false,
-    "version": "1.3",
+    "version": "1.4",
     "showPawScriptButtons": true
 }

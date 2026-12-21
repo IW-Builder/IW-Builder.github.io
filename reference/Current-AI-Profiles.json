@@ -1,9 +1,9 @@
 {
-  "asOf": "2026-12-08",
+  "asOf": "2026-12-21",
   "sources": {
-    "ids": "Model picker option values (2026-12-08); editor model choices for AI-specific blocks (2026-10-17)",
+    "ids": "Model picker option values (2026-12-08); editor model choices for AI-specific blocks (2026-12-21)",
     "realModel, isCurrent, wikiCostRating, notes": "https://infiniteworlds.mywikis.wiki/wiki/Storyteller_AI (last edited 2026-10-19)",
-    "typicalCreditsPerTurn, dailyFreeTurns, picker": "In-game model picker (2026-12-08)"
+    "typicalCreditsPerTurn, dailyFreeTurns, picker": "In-game model picker (2026-12-21). Since 2026-12-21 the picker shows a Thinking switch on Dolphin, Puma, Massivecat, Smilodon, Lynx and Smilodon-2 instead of separate Thinking entries; Caracal-2, Leopard-2, Wampus and Galaxycat are marked Thinking (fixed)"
   },
   "purpose": "Authoring and testing convenience, not a validator allowlist. Models retire every few months; check the wiki for current information.",
   "guidance": "Use id in selectedAIProfiles. IDs identify profiles, not capability rankings. Ask which profile the user plays on before adding profile-specific guidance; use only documented or user-reported quirks, and preserve unknown historical IDs. Retired IDs marked idSource 'derived from name' are not confirmed export values.",
@@ -20,15 +20,37 @@
       "picker": "main"
     },
     {
+      "id": "dolphin-thinking",
+      "name": "Dolphin-Thinking",
+      "nameSource": "assumed from the other Thinking names (Lynx-Thinking); what $game.ai_model returns is unconfirmed",
+      "realModel": "Custom-trained model (thinking)",
+      "isCurrent": true,
+      "thinking": true,
+      "notes": "Added 2026-12-21 as a Thinking switch on Dolphin; the editor's model-block list shows it. Cost with thinking on not yet measured.",
+      "dailyFreeTurns": 3,
+      "picker": "Thinking switch on Dolphin"
+    },
+    {
       "id": "puma",
       "name": "Puma",
       "realModel": "Gemini 3.8 Flash",
       "isCurrent": true,
       "thinking": false,
-      "typicalCreditsPerTurn": "55-80",
+      "typicalCreditsPerTurn": "65-95",
       "notes": "Picker: all-rounder, alternative to Dolphin.",
       "dailyFreeTurns": 3,
       "picker": "main"
+    },
+    {
+      "id": "puma-thinking",
+      "name": "Puma-Thinking",
+      "nameSource": "assumed from the other Thinking names (Lynx-Thinking); what $game.ai_model returns is unconfirmed",
+      "realModel": "Gemini 3.8 Flash (thinking)",
+      "isCurrent": true,
+      "thinking": true,
+      "notes": "Added 2026-12-21 as a Thinking switch on Puma; the editor's model-block list shows it. Cost with thinking on not yet measured.",
+      "dailyFreeTurns": 3,
+      "picker": "Thinking switch on Puma"
     },
     {
       "id": "smilodon",
@@ -40,7 +62,7 @@
       "wikiCostRating": "3/5",
       "notes": "Follows instructions well; verbose.",
       "dailyFreeTurns": 2,
-      "picker": "main"
+      "picker": "niche"
     },
     {
       "id": "smilodon-thinking",
@@ -52,7 +74,7 @@
       "wikiCostRating": "4/5",
       "notes": "Highest instruction adherence; large Secret Info output.",
       "dailyFreeTurns": 2,
-      "picker": "main"
+      "picker": "Thinking switch on Smilodon"
     },
     {
       "id": "lynx",
@@ -64,7 +86,7 @@
       "wikiCostRating": "1/5",
       "notes": "Cheap but forgetful; may skip parts of long actions.",
       "dailyFreeTurns": 3,
-      "picker": "main"
+      "picker": "niche"
     },
     {
       "id": "lynx-thinking",
@@ -74,7 +96,7 @@
       "thinking": true,
       "typicalCreditsPerTurn": "45-60",
       "dailyFreeTurns": 3,
-      "picker": "main"
+      "picker": "Thinking switch on Lynx"
     },
     {
       "id": "massivecat",
@@ -96,7 +118,7 @@
       "thinking": true,
       "typicalCreditsPerTurn": "160-235",
       "dailyFreeTurns": 1,
-      "picker": "main"
+      "picker": "Thinking switch on Massivecat"
     },
     {
       "id": "caracal",
@@ -128,7 +150,7 @@
       "wikiCostRating": "2/5",
       "notes": "Mid-range; needs precise tracker instructions.",
       "dailyFreeTurns": 3,
-      "picker": "main"
+      "picker": "niche"
     },
     {
       "id": "leopard",
@@ -192,7 +214,7 @@
       "notes": "Editor block-model choice; underlying model not listed on the wiki.",
       "typicalCreditsPerTurn": "95-140",
       "dailyFreeTurns": 2,
-      "picker": "niche"
+      "picker": "Thinking switch on Smilodon-2 (experimental)"
     },
     {
       "id": "galaxycat-experimental",
